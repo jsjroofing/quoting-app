@@ -108,6 +108,10 @@ select option{background:#fff;color:var(--color-text-primary);}
 .yn-btn.active-yes{background:var(--color-success-bg);border-color:var(--color-success);color:#3a6b00;}
 .yn-btn.active-no{background:var(--color-error-bg);border-color:var(--color-error);color:var(--color-error);}
 .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;}
+/* Wrapper holding the pinned "most used" row above the full list. */
+.check-grid-wrap{display:block;}
+.check-common{margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--color-border-medium);}
+.check-common-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:2px;}
 .check-item{display:flex;align-items:center;gap:8px;background:var(--color-surface-primary);border:1.5px solid var(--color-border-light);border-radius:var(--radius-md);padding:10px 11px;cursor:pointer;transition:all .15s ease;user-select:none;min-height:44px;}
 .check-item.checked{background:var(--color-success-bg);border-color:var(--color-green);}
 .check-box{width:20px;height:20px;border:1.5px solid var(--color-border-medium);border-radius:var(--radius-sm);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s ease;}
@@ -132,6 +136,53 @@ select option{background:#fff;color:var(--color-text-primary);}
 .btn-green:active{background:#061e38;}
 .btn-sm{padding:8px 16px;font-size:14px;width:auto;min-height:36px;}
 .btn-group{display:flex;gap:8px;margin-top:12px;}
+
+/* ── QUOTE SUGGESTION CHIPS ── */
+.suggest-chip{display:inline-flex;align-items:stretch;border:1.5px solid var(--color-green);border-radius:var(--radius-full);overflow:hidden;background:var(--color-success-bg);}
+.suggest-chip-add{background:none;border:none;font-family:inherit;font-size:13px;font-weight:600;color:#3a6b00;padding:9px 12px;cursor:pointer;min-height:40px;text-align:left;}
+.suggest-chip-add:active{background:rgba(162,195,84,.25);}
+.suggest-chip-x{background:none;border:none;border-left:1px solid rgba(162,195,84,.5);font-family:inherit;font-size:12px;color:var(--color-text-secondary);padding:0 10px;cursor:pointer;min-height:40px;}
+.suggest-chip-x:active{background:rgba(162,195,84,.25);}
+
+/* Compact filter above a repair picker — deliberately lighter than a real
+   field so it reads as a way into the list, not another thing to fill in. */
+.repair-filter{
+  font-size:14px!important;
+  padding:8px 10px!important;
+  margin-bottom:6px;
+  background:var(--color-surface-secondary)!important;
+  border-style:dashed!important;
+}
+
+/* ── STEP NAVIGATION ──
+   Back/Next stays pinned to the bottom of the viewport on wizard steps, so it's
+   always under the thumb. The long steps (roof access, quote/scope, the
+   inspection item list) previously ended with a scroll-hunt to find Next.
+   Scoped to the four form pages — output pages, modals and the mud-map's own
+   inline controls keep the plain flow layout. */
+#page-form .btn-group,
+#page-gutter .btn-group,
+#page-inspection .btn-group,
+#page-gutterreport .btn-group,
+.step-nav{
+  position:sticky;
+  bottom:0;
+  z-index:20;
+  /* Bleed to the page edges so the bar reads as chrome, not a card. */
+  margin-left:calc(var(--space-4) * -1);
+  margin-right:calc(var(--space-4) * -1);
+  padding:var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom));
+  background:var(--color-surface-secondary);
+  border-top:1px solid var(--color-border-light);
+  box-shadow:0 -4px 12px rgba(35,31,32,0.05);
+}
+.step-nav{display:flex;gap:8px;margin-top:12px;}
+/* Control groups that sit *inside* a step (mud-map undo/clear) are not step
+   navigation and must scroll with their content. */
+#page-inspection .btn-group.inline-controls{
+  position:static;margin-left:0;margin-right:0;padding:0;
+  background:none;border-top:none;box-shadow:none;
+}
 .report-box{background:var(--color-surface-primary);border:1px solid var(--color-border-light);border-radius:var(--radius-lg);padding:20px;font-size:14px;color:var(--color-text-primary);line-height:1.8;white-space:pre-wrap;margin-bottom:12px;box-shadow:var(--elevation-1);font-variant-numeric:tabular-nums;}
 .section-label{font-size:11px;font-weight:700;color:var(--color-blue);text-transform:uppercase;letter-spacing:.1em;margin:20px 0 8px;}
 .copy-btn{display:flex;align-items:center;gap:8px;padding:13px 18px;background:var(--color-surface-primary);border:1.5px solid var(--color-border-light);border-radius:var(--radius-md);color:var(--color-blue);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;margin-bottom:8px;width:100%;justify-content:center;min-height:48px;font-family:inherit;box-shadow:var(--elevation-1);}
@@ -332,35 +383,6 @@ select option{background:#fff;color:var(--color-text-primary);}
 
 .modal-overlay{position:fixed;inset:0;background:rgba(8,43,81,.75);z-index:500;display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(6px);}
 .modal-overlay.hidden{display:none!important;}
-/* ── HOME TILES ── */
-.home-tiles{display:flex;flex-direction:column;gap:12px;margin-top:4px;}
-.home-tile{
-  display:flex;align-items:center;gap:16px;
-  background:var(--color-surface-primary);
-  border:1px solid var(--color-border-light);
-  border-left:4px solid var(--color-green);
-  border-radius:var(--radius-lg);
-  padding:18px 16px;cursor:pointer;
-  transition:all .2s ease;
-  box-shadow:var(--elevation-1);
-}
-.home-tile:hover{box-shadow:var(--elevation-2);transform:translateY(-1px);}
-.home-tile:active{background:var(--color-surface-secondary);transform:translateY(0);}
-.home-tile-icon{font-size:32px;flex-shrink:0;width:48px;text-align:center;}
-.home-tile-body{flex:1;}
-.home-tile-title{font-size:16px;font-weight:700;color:var(--color-dark-blue);margin-bottom:4px;}
-.home-tile-desc{font-size:13px;color:var(--color-text-secondary);line-height:1.4;}
-.home-tile-arrow{font-size:24px;color:var(--color-green);font-weight:700;flex-shrink:0;}
-
-/* ── SECTION NAV (back button inside sub-sections) ── */
-.section-back{
-  display:flex;align-items:center;gap:8px;
-  background:none;border:none;
-  color:var(--color-blue);font-size:14px;font-weight:600;
-  cursor:pointer;padding:0;font-family:inherit;
-  margin-bottom:16px;
-}
-.section-back:hover{color:var(--color-dark-blue);}
 
 /* ── COMING SOON ── */
 .coming-soon{
@@ -521,6 +543,9 @@ select option{background:#fff;color:var(--color-text-primary);}
     </div>
   </div>
 
+  <!-- Populated by renderResumeCard() when an unfinished form is saved. -->
+  <div id="resume-draft-card" class="hidden"></div>
+
   <div class="home-tiles">
 
     <div class="home-tile" onclick="openSection('leak')">
@@ -645,7 +670,7 @@ select option{background:#fff;color:var(--color-text-primary);}
         <div><div class="gc-option-title">Multiple leaks — multiple units</div><div class="gc-option-desc">Leaks across different unit numbers — enter a unit number for each</div></div>
       </button>
     </div>
-    <div style="margin-top:20px;">
+    <div class="step-nav">
       <button class="btn btn-primary" onclick="goSec(1)">Next →</button>
     </div>
   </div>
@@ -657,7 +682,7 @@ select option{background:#fff;color:var(--color-text-primary);}
       <button class="yn-btn active-yes" id="yn-yes" onclick="setYN('yes')">✓ Yes</button>
       <button class="yn-btn" id="yn-no" onclick="setYN('no')">✕ No</button>
     </div>
-    <div style="margin-top:20px;">
+    <div class="step-nav">
       <button class="btn btn-primary" onclick="goSec(2)">Next →</button>
     </div>
   </div>
@@ -722,7 +747,7 @@ select option{background:#fff;color:var(--color-text-primary);}
       </div>
     </div>
     <div class="card">
-      <div class="check-grid" id="location-checks"></div>
+      <div class="check-grid-wrap" id="location-checks"></div>
       <label style="margin-top:12px;">Other location / additional notes</label>
       <input type="text" id="location-other" placeholder="e.g. master bedroom, north-facing wall"/>
     </div>
@@ -743,7 +768,7 @@ select option{background:#fff;color:var(--color-text-primary);}
     <div class="section-heading">Observations / Issues</div>
     <div class="section-sub">What was found on the roof? (select all that apply)</div>
     <div class="card">
-      <div class="check-grid" id="obs-checks"></div>
+      <div class="check-grid-wrap" id="obs-checks"></div>
       <label style="margin-top:12px;">Additional observations / notes</label>
       <textarea id="obs-other" placeholder="e.g. minor leak at aerial anchor penetration, debris build up underneath valley tiles..."></textarea>
     </div>
@@ -757,7 +782,7 @@ select option{background:#fff;color:var(--color-text-primary);}
     <div class="section-heading">Works completed</div>
     <div class="section-sub">What was done on site today? (select all that apply)</div>
     <div class="card">
-      <div class="check-grid" id="works-checks"></div>
+      <div class="check-grid-wrap" id="works-checks"></div>
       <label style="margin-top:12px;">Additional works / notes</label>
       <textarea id="works-other" placeholder="e.g. applied temporary flashing to front valley pending further repairs..."></textarea>
     </div>
@@ -786,6 +811,8 @@ select option{background:#fff;color:var(--color-text-primary);}
         </div>
       </div>
 
+      <!-- Suggestions derived from the observations ticked on step 4. -->
+      <div id="quote-suggestions" class="hidden"></div>
       <div id="quote-items-wrap"></div>
       <button class="add-btn" onclick="addQuoteItem()">+ Add repair item</button>
       <div class="card" style="margin-top:14px;">
@@ -935,6 +962,20 @@ select option{background:#fff;color:var(--color-text-primary);}
       Changes are saved permanently to this device
     </div>
     <button class="admin-lock-btn" onclick="lockAdmin()">Lock</button>
+  </div>
+
+  <!-- How long forms are taking (measurement, not a setting) -->
+  <div class="admin-section" style="margin-bottom:16px;">
+    <div class="admin-section-header">
+      <div>
+        <div class="admin-section-title">⏱️ Time per step</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;">Median time spent on each step on this device, so decisions about what to simplify next come from what actually happens in the field. Stays on the phone — nothing is sent anywhere.</div>
+      </div>
+    </div>
+    <div id="step-timing-summary" style="padding:12px 14px;"></div>
+    <div class="admin-add-row">
+      <button class="btn btn-secondary btn-sm" onclick="resetStepTimings()">Reset timings</button>
+    </div>
   </div>
 
   <!-- Labour Rate (applies across all sections) -->
@@ -1124,7 +1165,7 @@ select option{background:#fff;color:var(--color-text-primary);}
         <div><div class="gc-option-title">Gutter Clean + Roof Report</div><div class="gc-option-desc">Both jobs completed together with one combined price</div></div>
       </button>
     </div>
-    <div style="margin-top:20px;">
+    <div class="step-nav">
       <button class="btn btn-primary" onclick="gcGoSec(1)">Next →</button>
     </div>
   </div>
@@ -1513,7 +1554,7 @@ select option{background:#fff;color:var(--color-text-primary);}
         <img id="ri-tile-photo-preview" class="hidden" style="width:100%;max-width:220px;display:block;border-radius:var(--radius-md);margin-top:8px;border:1px solid var(--color-border-light);"/>
       </div>
     </div>
-    <div style="margin-top:20px;">
+    <div class="step-nav">
       <button class="btn btn-primary" onclick="riGoSec(2)">Next →</button>
     </div>
   </div>
@@ -1579,7 +1620,7 @@ select option{background:#fff;color:var(--color-text-primary);}
           <div id="mm-grid-wrap" style="position:relative;width:100%;background:var(--color-surface-secondary);border-radius:var(--radius-md);overflow:hidden;touch-action:none;">
             <svg id="mm-grid-svg" viewBox="0 0 320 320" style="width:100%;display:block;"></svg>
           </div>
-          <div class="btn-group" style="margin-top:10px;">
+          <div class="btn-group inline-controls" style="margin-top:10px;">
             <button class="btn btn-secondary" onclick="mmUndoPoint()">↩ Undo Point</button>
             <button class="btn btn-secondary" onclick="mmClearOutline()">🗑 Clear</button>
           </div>
@@ -1693,7 +1734,7 @@ select option{background:#fff;color:var(--color-text-primary);}
         <div><div class="gc-option-title">Gutter Clean + Roof Report</div><div class="gc-option-desc">Document the gutter clean, then complete a full roof report</div></div>
       </button>
     </div>
-    <div style="margin-top:20px;">
+    <div class="step-nav">
       <button class="btn btn-primary" onclick="grGoSec(1)">Next →</button>
     </div>
   </div>
@@ -2028,6 +2069,25 @@ select option{background:#fff;color:var(--color-text-primary);}
     <div class="section-sub">Manage items and material pricing for the Roof Inspection section</div>
   </div>
 
+  <!-- Default downpipe size -->
+  <div class="admin-section">
+    <div class="admin-section-header">
+      <div>
+        <div class="admin-section-title">🚰 Default downpipe size</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;">Pre-fills the size on every new downpipe row, so it only needs changing when it's not the usual one. Leave blank to keep asking each time.</div>
+      </div>
+    </div>
+    <div style="padding:12px 14px;">
+      <select id="default-downpipe-size" onchange="saveDefaultDownpipeSize(this.value)">
+        <option value="">No default — ask each time</option>
+        <option>100/75</option>
+        <option>100/50</option>
+        <option>90mm Round PVC</option>
+        <option>100mm Round PVC</option>
+      </select>
+    </div>
+  </div>
+
   <!-- Tile Items -->
   <div class="admin-section">
     <div class="admin-section-header">
@@ -2119,6 +2179,64 @@ const DEFAULT_REPAIRS = [
 // tile item that has no counterpart string in DEFAULT_REPAIRS, so it is
 // appended explicitly — keep this in sync with prices.json.
 const PRICEABLE_LABELS = [...DEFAULT_REPAIRS.filter(l => l !== 'Other (manual entry)'), 'Broken tiles'];
+
+// The label that reveals the free-text "describe repair" field.
+const MANUAL_REPAIR_LABEL = 'Other (manual entry)';
+
+/**
+ * The same repair labels, clustered for the picker.
+ *
+ * DEFAULT_REPAIRS grew by merging three separate lists, leaving a flat ~50
+ * option dropdown that had to be scanned end to end every time. Native mobile
+ * pickers render optgroup headings, so grouping lets a roofer jump straight to
+ * the right cluster. Groups are ordered by how often they come up on a job.
+ *
+ * This is presentation only — DEFAULT_REPAIRS stays the source of truth for
+ * which labels exist and what they're called. A label that isn't listed here
+ * (anything added through Admin) still shows up, under "Added on this device",
+ * so the two can never drift out of sync in a way that hides an option.
+ *
+ * 'Replace broken tiles' leads the first group deliberately: it's the most
+ * common repair and stays the default selection for a new row.
+ */
+const REPAIR_GROUPS = [
+  { group: 'Tiles & ridge capping', labels: [
+    'Replace broken tiles', 'Broken tiles under ridge caps', 'Broken ridge caps',
+    'Broken/fractured apex', 'Repoint ridge caps', 'Re-bed and repoint ridge caps',
+    'Rebed caps', 'Repoint caps', 'Rebed & point gables incl. tin + fibro',
+    'Repoint gables'
+  ]},
+  { group: 'Gutters & downpipes', labels: [
+    'Replace gutter section', 'Remove & replace nominated section of gutter',
+    'Reseal gutter join', 'Reseal internal gutter corner',
+    'Reseal external gutter corner incl. rebed & point disturbed ridge cap',
+    'Remove & replace external gutter corner incl. rebed & point disturbed ridge cap',
+    'Replace internal gutter corner', 'Install stop end',
+    'Install additional downpipe', 'Downpipe replacement'
+  ]},
+  { group: 'Valleys', labels: [
+    'Clear valley debris', 'Replace valley iron', 'Missing/broken valley cuts',
+    'Valley clips', 'Reflash valley termination'
+  ]},
+  { group: 'Flashings & penetrations', labels: [
+    'Install AquaFlash flashing', 'Upgrade flashing', 'Replace Dektite',
+    'Reseal stinkpipe flashing', 'Remove & replace stinkpipe flashing',
+    'Extend existing stinkpipe flashing using Aquaflash',
+    'Reseal aerial & aerial anchor points', 'Reflash TV aerial',
+    'Reflash gable termination',
+    'Supply & install Aquaflash soaker under existing lead',
+    'Supply & install Aquaflash + Colorbond compression trim',
+    'Cut tiles behind penetration (whirlybird, skydome etc.)'
+  ]},
+  { group: 'Metal roof', labels: [
+    'Replace roof sheet', 'Corroded/rusted roof sheet',
+    'Loose or missing screw fixings', 'Failed/deteriorated ridge capping',
+    'Failed flashing', 'Failed sealant at roof penetration'
+  ]},
+  { group: 'Inspection', labels: [
+    'Full roof inspection required'
+  ]}
+];
 
 // ==================== INSPECTION TYPE / TILE PROFILE / ACCESS & SAFETY REQUIREMENTS ====================
 // Added from office (Jess) feedback: every report must say what the inspection
@@ -2503,41 +2621,7 @@ function saveCustom(key, arr) {
   localStorage.setItem('jsj_custom_'+key, JSON.stringify(arr));
 }
 
-// ==================== LABOUR RATE ====================
-const DEFAULT_LABOUR_RATE = 400;
-
-function getLabourRate() {
-  const stored = parseFloat(localStorage.getItem('jsj_labour_rate'));
-  if (!isNaN(stored) && stored > 0) return stored;
-  const remote = getRemoteRate('labour_rate');
-  return remote !== null ? remote : DEFAULT_LABOUR_RATE;
-}
-
-function saveLabourRate(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('labour-rate-input'+suffix);
-  const val = parseFloat(input.value);
-  if(!isNaN(val) && val > 0) {
-    localStorage.setItem('jsj_labour_rate', val);
-  } else if(input.value === '') {
-    localStorage.removeItem('jsj_labour_rate');
-  }
-  updateLabourRatePreview('');
-  updateLabourRatePreview('-hub');
-  syncLabourRateInputs();
-}
-
-function updateLabourRatePreview(suffix) {
-  suffix = suffix || '';
-  const rate = getLabourRate();
-  const preview = document.getElementById('labour-rate-preview'+suffix);
-  if(!preview) return;
-  preview.innerHTML =
-    `<strong>Example:</strong> 2 men × 3 hours × $${rate.toFixed(2)} = <strong>$${(2 * 3 * rate).toFixed(2)}</strong> labour<br>` +
-    `<strong>Formula:</strong> (men × hours × $${rate.toFixed(2)}) + (material cost ÷ 0.3)`;
-}
-
-// ==================== ADMIN COST & HARNESS COST (shared across every quote) ====================
+// ==================== RATES ====================
 // Hours-to-days conversion shared by every pricing calculation in the app —
 // 8 hours = 1 day, always rounds UP to the next whole day, minimum 1 day.
 const HOURS_PER_DAY = 8;
@@ -2546,21 +2630,123 @@ function hoursToDays(hours) {
   return Math.max(1, Math.ceil(h / HOURS_PER_DAY));
 }
 
-const DEFAULT_ADMIN_COST_RATE = 127;
-const DEFAULT_HARNESS_COST_RATE = 160;
+/**
+ * Every rate in the app behaves identically: a device override in
+ * localStorage beats prices.json, which beats the hardcoded fallback. Each
+ * one is also edited in two places (the section's own admin page, suffix '',
+ * and the admin hub, suffix '-hub') which must stay in sync.
+ *
+ * That logic is written once below and driven from this table. To add a rate,
+ * add a row — don't copy the functions.
+ */
+const RATE_CONFIG = {
+  labour: {
+    storageKey: 'jsj_labour_rate', remoteKey: 'labour_rate',
+    inputId: 'labour-rate-input', previewId: 'labour-rate-preview',
+    fallback: 400,
+    preview: r =>
+      `<strong>Example:</strong> 2 men × 3 hours × $${r.toFixed(2)} = <strong>$${(2 * 3 * r).toFixed(2)}</strong> labour<br>` +
+      `<strong>Formula:</strong> (men × hours × $${r.toFixed(2)}) + (material cost ÷ 0.3)`
+  },
+  gc: {
+    storageKey: 'jsj_gc_rate', remoteKey: 'gc_rate',
+    inputId: 'gc-rate-input', previewId: 'gc-rate-preview',
+    fallback: 230,
+    preview: r =>
+      `<strong>Example:</strong> 2 men × 3 hours × $${r.toFixed(2)} = <strong>$${(2 * 3 * r).toFixed(2)} + GST</strong><br>` +
+      `<strong>Formula:</strong> men × hours × $${r.toFixed(2)}`
+  },
+  admin: {
+    storageKey: 'jsj_admin_cost_rate', remoteKey: 'admin_cost_rate',
+    inputId: 'admin-cost-rate-input', previewId: 'admin-cost-rate-preview',
+    fallback: 127,
+    preview: r =>
+      `<strong>1 day job:</strong> $${r.toFixed(2)}<br>` +
+      `<strong>2 day job:</strong> $${(r * 2).toFixed(2)}<br>` +
+      `<strong>Formula:</strong> $${r.toFixed(2)} × days (flat, regardless of tradesmen — 8 hrs = 1 day, rounded up)`
+  },
+  harness: {
+    storageKey: 'jsj_harness_cost_rate', remoteKey: 'harness_cost_rate',
+    inputId: 'harness-cost-rate-input', previewId: 'harness-cost-rate-preview',
+    fallback: 160,
+    preview: r =>
+      `<strong>Example:</strong> 2 men × 2 days × $${r.toFixed(2)} = <strong>$${(2 * 2 * r).toFixed(2)}</strong><br>` +
+      `<strong>Formula:</strong> $${r.toFixed(2)} × tradesmen × days (8 hrs = 1 day, rounded up)`
+  }
+};
 
-function getAdminCostRate() {
-  const stored = parseFloat(localStorage.getItem('jsj_admin_cost_rate'));
+// The two admin surfaces every rate input appears on.
+const RATE_SUFFIXES = ['', '-hub'];
+
+function getRate(key) {
+  const c = RATE_CONFIG[key];
+  const stored = parseFloat(localStorage.getItem(c.storageKey));
   if (!isNaN(stored) && stored > 0) return stored;
-  const remote = getRemoteRate('admin_cost_rate');
-  return remote !== null ? remote : DEFAULT_ADMIN_COST_RATE;
+  const remote = getRemoteRate(c.remoteKey);
+  return remote !== null ? remote : c.fallback;
 }
-function getHarnessCostRate() {
-  const stored = parseFloat(localStorage.getItem('jsj_harness_cost_rate'));
-  if (!isNaN(stored) && stored > 0) return stored;
-  const remote = getRemoteRate('harness_cost_rate');
-  return remote !== null ? remote : DEFAULT_HARNESS_COST_RATE;
+
+function saveRate(key, suffix) {
+  const c = RATE_CONFIG[key];
+  const input = document.getElementById(c.inputId + (suffix || ''));
+  if (!input) return;
+  const val = parseFloat(input.value);
+  if (!isNaN(val) && val > 0) localStorage.setItem(c.storageKey, val);
+  else if (input.value === '') localStorage.removeItem(c.storageKey);
+  RATE_SUFFIXES.forEach(s => updateRatePreview(key, s));
+  syncRateInputs(key);
 }
+
+function syncRateInputs(key) {
+  const rate = getRate(key);
+  RATE_SUFFIXES.forEach(s => {
+    const el = document.getElementById(RATE_CONFIG[key].inputId + s);
+    if (el) el.value = rate;
+  });
+}
+
+function updateRatePreview(key, suffix) {
+  const c = RATE_CONFIG[key];
+  const preview = document.getElementById(c.previewId + (suffix || ''));
+  if (!preview) return;
+  preview.innerHTML = c.preview(getRate(key));
+}
+
+function initRateAdmin(key, suffix) {
+  const c = RATE_CONFIG[key];
+  const input = document.getElementById(c.inputId + (suffix || ''));
+  if (!input) return;
+  const remote = getRemoteRate(c.remoteKey);
+  input.placeholder = remote !== null ? remote : c.fallback;
+  input.value = getRate(key);
+  updateRatePreview(key, suffix);
+}
+
+// Used after a price migration or reset, when every rate may have moved.
+function syncAllRates() {
+  Object.keys(RATE_CONFIG).forEach(key => {
+    syncRateInputs(key);
+    RATE_SUFFIXES.forEach(s => updateRatePreview(key, s));
+  });
+}
+
+// Named wrappers. These are the app's public rate API — inline HTML handlers
+// and the test suite both call them by name off `window`, so they stay as
+// hoisted function declarations rather than consts.
+function getLabourRate()      { return getRate('labour'); }
+function getGCRate()          { return getRate('gc'); }
+function getAdminCostRate()   { return getRate('admin'); }
+function getHarnessCostRate() { return getRate('harness'); }
+
+function saveLabourRate(suffix)      { saveRate('labour', suffix); }
+function saveGCRate(suffix)          { saveRate('gc', suffix); }
+function saveAdminCostRate(suffix)   { saveRate('admin', suffix); }
+function saveHarnessCostRate(suffix) { saveRate('harness', suffix); }
+
+function initLabourRateAdmin(suffix)       { initRateAdmin('labour', suffix); }
+function initGCAdminRate(suffix)           { initRateAdmin('gc', suffix); }
+function initAdminCostRateAdmin(suffix)    { initRateAdmin('admin', suffix); }
+function initHarnessCostRateAdmin(suffix)  { initRateAdmin('harness', suffix); }
 
 /**
  * Admin cost is flat per day, regardless of tradesmen count.
@@ -2573,104 +2759,6 @@ function calcAdminCost(hours) {
 }
 function calcHarnessCost(men, hours) {
   return getHarnessCostRate() * (parseFloat(men) || 0) * hoursToDays(hours);
-}
-
-function saveAdminCostRate(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('admin-cost-rate-input'+suffix);
-  const val = parseFloat(input.value);
-  if(!isNaN(val) && val > 0) {
-    localStorage.setItem('jsj_admin_cost_rate', val);
-  } else if(input.value === '') {
-    localStorage.removeItem('jsj_admin_cost_rate');
-  }
-  updateAdminCostPreview('');
-  updateAdminCostPreview('-hub');
-  syncAdminCostInputs();
-}
-function syncAdminCostInputs() {
-  const rate = getAdminCostRate();
-  document.getElementById('admin-cost-rate-input')?.setAttribute('value', rate);
-  const main = document.getElementById('admin-cost-rate-input');
-  const hub = document.getElementById('admin-cost-rate-input-hub');
-  if(main) main.value = rate;
-  if(hub) hub.value = rate;
-}
-function updateAdminCostPreview(suffix) {
-  suffix = suffix || '';
-  const rate = getAdminCostRate();
-  const preview = document.getElementById('admin-cost-rate-preview'+suffix);
-  if(!preview) return;
-  preview.innerHTML =
-    `<strong>1 day job:</strong> $${rate.toFixed(2)}<br>` +
-    `<strong>2 day job:</strong> $${(rate*2).toFixed(2)}<br>` +
-    `<strong>Formula:</strong> $${rate.toFixed(2)} × days (flat, regardless of tradesmen — 8 hrs = 1 day, rounded up)`;
-}
-function initAdminCostRateAdmin(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('admin-cost-rate-input'+suffix);
-  if(input) {
-    input.placeholder = getRemoteRate('admin_cost_rate') !== null ? getRemoteRate('admin_cost_rate') : DEFAULT_ADMIN_COST_RATE;
-    input.value = getAdminCostRate();
-    updateAdminCostPreview(suffix);
-  }
-}
-
-function saveHarnessCostRate(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('harness-cost-rate-input'+suffix);
-  const val = parseFloat(input.value);
-  if(!isNaN(val) && val > 0) {
-    localStorage.setItem('jsj_harness_cost_rate', val);
-  } else if(input.value === '') {
-    localStorage.removeItem('jsj_harness_cost_rate');
-  }
-  updateHarnessCostPreview('');
-  updateHarnessCostPreview('-hub');
-  syncHarnessCostInputs();
-}
-function syncHarnessCostInputs() {
-  const rate = getHarnessCostRate();
-  const main = document.getElementById('harness-cost-rate-input');
-  const hub = document.getElementById('harness-cost-rate-input-hub');
-  if(main) main.value = rate;
-  if(hub) hub.value = rate;
-}
-function updateHarnessCostPreview(suffix) {
-  suffix = suffix || '';
-  const rate = getHarnessCostRate();
-  const preview = document.getElementById('harness-cost-rate-preview'+suffix);
-  if(!preview) return;
-  preview.innerHTML =
-    `<strong>Example:</strong> 2 men × 2 days × $${rate.toFixed(2)} = <strong>$${(2*2*rate).toFixed(2)}</strong><br>` +
-    `<strong>Formula:</strong> $${rate.toFixed(2)} × tradesmen × days (8 hrs = 1 day, rounded up)`;
-}
-function initHarnessCostRateAdmin(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('harness-cost-rate-input'+suffix);
-  if(input) {
-    input.placeholder = getRemoteRate('harness_cost_rate') !== null ? getRemoteRate('harness_cost_rate') : DEFAULT_HARNESS_COST_RATE;
-    input.value = getHarnessCostRate();
-    updateHarnessCostPreview(suffix);
-  }
-}
-
-function syncLabourRateInputs() {
-  const rate = getLabourRate();
-  const main = document.getElementById('labour-rate-input');
-  const hub = document.getElementById('labour-rate-input-hub');
-  if(main) main.value = rate;
-  if(hub) hub.value = rate;
-}
-
-function initLabourRateAdmin(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('labour-rate-input'+suffix);
-  if(input) {
-    input.placeholder = getRemoteRate('labour_rate') !== null ? getRemoteRate('labour_rate') : DEFAULT_LABOUR_RATE;
-    input.value = getLabourRate();
-    updateLabourRatePreview(suffix);
-  }
 }
 // ==================== REMOTE PRICES (prices.json) ====================
 // Single source of truth, hand-edited on GitHub and deployed with the app.
@@ -2739,10 +2827,7 @@ function maybeMigrateToCentralPrices() {
   localStorage.setItem(PRICES_MIGRATED_KEY, signature);
 
   if (cleared > 0) {
-    syncLabourRateInputs(); syncAdminCostInputs(); syncHarnessCostInputs(); syncGCRateInputs();
-    ['', '-hub'].forEach(s => {
-      updateLabourRatePreview(s); updateAdminCostPreview(s); updateHarnessCostPreview(s); updateGCRatePreview(s);
-    });
+    syncAllRates();
     const notify = () => { try { toast('Now using central JSJ prices ✓'); } catch(e) {} };
     if (document.getElementById('toast')) notify();
     else document.addEventListener('DOMContentLoaded', notify);
@@ -2780,10 +2865,7 @@ function resetToCentralPrices() {
   ['jsj_labour_rate', 'jsj_gc_rate', 'jsj_admin_cost_rate', 'jsj_harness_cost_rate', 'jsj_prices']
     .forEach(k => localStorage.removeItem(k));
   if (remotePrices && remotePrices.rates) localStorage.setItem(PRICES_MIGRATED_KEY, pricesSignature());
-  syncLabourRateInputs(); syncAdminCostInputs(); syncHarnessCostInputs(); syncGCRateInputs();
-  ['', '-hub'].forEach(s => {
-    updateLabourRatePreview(s); updateAdminCostPreview(s); updateHarnessCostPreview(s); updateGCRatePreview(s);
-  });
+  syncAllRates();
   toast('Device now follows central prices ✓');
 }
 
@@ -2870,14 +2952,64 @@ function getAllOptions(key) {
 }
 
 // ==================== RENDER CHECKLISTS ====================
-function renderChecklist(gridId, key) {
-  const grid = document.getElementById(gridId);
-  const options = getAllOptions(key);
-  grid.innerHTML = options.map(label => `
+/**
+ * How often each label has actually ended up in a generated report on this
+ * device. Used to pin the handful a roofer reaches for constantly to the top
+ * of a 14-21 item list, where the cost is scanning rather than tapping.
+ *
+ * Counted at generate time, not on every tap, so toggling an item on and off
+ * while deciding doesn't inflate it.
+ */
+const CHECKLIST_USE_KEY = 'jsj_checklist_use';
+const COMMON_PICKS = 6;
+// Below this, a "most used" row is noise — there isn't enough history to be
+// meaningfully "most".
+const COMMON_MIN_USES = 3;
+
+function loadChecklistUse() {
+  try { return JSON.parse(localStorage.getItem(CHECKLIST_USE_KEY) || '{}'); } catch(e) { return {}; }
+}
+function bumpChecklistUse(key, labels) {
+  if (!labels || !labels.length) return;
+  const all = loadChecklistUse();
+  const counts = all[key] || (all[key] = {});
+  labels.forEach(l => { counts[l] = (counts[l] || 0) + 1; });
+  try { localStorage.setItem(CHECKLIST_USE_KEY, JSON.stringify(all)); } catch(e) {}
+}
+
+function commonPicksFor(key, available) {
+  const counts = loadChecklistUse()[key] || {};
+  return available
+    .filter(l => (counts[l] || 0) >= COMMON_MIN_USES)
+    .sort((a, b) => (counts[b] || 0) - (counts[a] || 0))
+    .slice(0, COMMON_PICKS);
+}
+
+function checkItemHTML(label) {
+  return `
     <div class="check-item" onclick="toggleCheck(this)">
       <div class="check-box"><span class="check-tick">✓</span></div>
       <span class="check-label">${label}</span>
-    </div>`).join('');
+    </div>`;
+}
+
+function renderChecklist(gridId, key) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  const options = getAllOptions(key);
+  const common = commonPicksFor(key, options);
+
+  // The most-used items are pinned above as a shortcut — the full list keeps
+  // its original order underneath, untouched. Resorting the main list would
+  // break the muscle memory roofers build for where things sit, which makes a
+  // UI feel faster in a demo and slower in the hand.
+  const commonRow = common.length ? `
+    <div class="check-common">
+      <div class="check-common-label">Most used</div>
+      <div class="check-grid">${common.map(checkItemHTML).join('')}</div>
+    </div>` : '';
+
+  grid.innerHTML = commonRow + `<div class="check-grid">${options.map(checkItemHTML).join('')}</div>`;
 }
 
 function refreshAllChecklists() {
@@ -2915,15 +3047,37 @@ function showPage(p) {
   };
   const tabEl = document.getElementById(tabMap[p]||'tab-home');
   if(tabEl) tabEl.classList.add('active');
+  if(p==='home') renderResumeCard();
   if(p==='saved') renderSaved();
-  if(p==='admin') { initLabourRateAdmin('-hub'); initGCAdminRate('-hub'); initAdminCostRateAdmin('-hub'); initHarnessCostRateAdmin('-hub'); initAiPolishProxyAdmin(); }
+  if(p==='admin') { initLabourRateAdmin('-hub'); initGCAdminRate('-hub'); initAdminCostRateAdmin('-hub'); initHarnessCostRateAdmin('-hub'); initAiPolishProxyAdmin(); renderStepTimings(); }
+  // Leaving a form stops the clock, so time spent on an output page or in
+  // admin isn't attributed to the last step of the form.
+  if(!['form','gutter','inspection','gutterreport'].includes(p)) markStep(null, null);
   if(p==='admin-leak') renderAdminPage();
   if(p==='admin-gutter') initGCAdminRate();
   if(p==='admin-inspection') riRenderAdminPage();
   window.scrollTo(0,0);
 }
 
+// Which draft flow each home tile starts. Several tiles feed the same form.
+const SECTION_DRAFT_FLOW = {
+  'leak': 'leak',
+  'inspection': 'ri',
+  'gutter': 'gc', 'gutter-gc': 'gc', 'gutter-both': 'gc', 'gutter-rr': 'gc',
+  'gutterreport': 'gr', 'gutterreport-gc': 'gr', 'gutterreport-both': 'gr'
+};
+
 function openSection(section) {
+  // Starting a new form throws away an unfinished one, so say so first rather
+  // than discarding work silently. Only asked when a draft actually exists.
+  const existing = loadDraft();
+  if (existing && !confirm(`You have an unfinished ${existing.label.toLowerCase()}. Starting a new form will discard it.\n\nStart a new one anyway?`)) return;
+  clearDraft();
+  activeDraftFlow = SECTION_DRAFT_FLOW[section] || null;
+  // Start the clock on the opening step. Tiles that skip straight past step 0
+  // close it out immediately, and the sub-second sample is discarded.
+  markStep(FLOW_TIMING_LABEL[activeDraftFlow], 0);
+
   if(section==='leak') { showPage('form'); resetForm(); }
   else if(section==='inspection') { resetInspectionForm(); showPage('inspection'); }
   else if(section==='gutterreport') { resetGutterReportForm(); showPage('gutterreport'); }
@@ -3052,6 +3206,9 @@ function resetFormForNextLeak() {
   };
   quoteCount = 0;
   unrelatedQuoteCount = 0;
+  // Observations are per-leak, so what was waved away on the last one
+  // shouldn't stay hidden on this one.
+  dismissedSuggestions = new Set();
 
   // Reset form UI fields (only the ones that change between leaks)
   document.querySelectorAll('.check-item').forEach(el => el.classList.remove('checked'));
@@ -3117,10 +3274,12 @@ function goSec(n) {
     const unitInput = document.getElementById('leak-unit-number');
     if(unitInput) unitInput.value = state.unitNumber || '';
   }
-  if(n === 6) updateMultiLeakBanner();
+  if(n === 6) { updateMultiLeakBanner(); renderQuoteSuggestions(); }
   // Show multi-leak banner once they pass step 0 in multiple mode
   if(n >= 1 && (leakMode === 'multiple' || leakMode === 'multiple-units')) updateMultiLeakBanner();
   window.scrollTo(0,0);
+  saveDraft();
+  markStep('leak', n);
 }
 
 // ==================== PASSCODE ====================
@@ -3387,8 +3546,12 @@ function collectSec(n) {
 }
 
 function getChecked(gridId) {
-  return [...document.getElementById(gridId).querySelectorAll('.check-item.checked')]
-    .map(el=>el.querySelector('.check-label').textContent.trim());
+  // Deduped: a pinned "most used" item is the same choice as its twin in the
+  // full list below, not a second one.
+  return [...new Set(
+    [...document.getElementById(gridId).querySelectorAll('.check-item.checked')]
+      .map(el => el.querySelector('.check-label').textContent.trim())
+  )];
 }
 
 // ==================== TOGGLES ====================
@@ -3403,7 +3566,20 @@ function setQuoteYN(v) {
   document.getElementById('quote-no').className='yn-btn'+(v==='no'?' active-no':'');
   document.getElementById('quote-section').style.display=v==='yes'?'block':'none';
 }
-function toggleCheck(el) { el.classList.toggle('checked'); }
+// A label pinned to the "Most used" row also appears in the full list below.
+// Both are the same choice, so ticking either keeps the other in step.
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  const wrap = el.closest('.check-grid-wrap');
+  const label = el.querySelector('.check-label')?.textContent.trim();
+  if (!wrap || !label) return;
+  const on = el.classList.contains('checked');
+  wrap.querySelectorAll('.check-item').forEach(other => {
+    if (other !== el && other.querySelector('.check-label')?.textContent.trim() === label) {
+      other.classList.toggle('checked', on);
+    }
+  });
+}
 function toggleDifficult() {
   document.getElementById('difficult-reason-wrap').classList.toggle('hidden',!document.getElementById('difficult-access').checked);
 }
@@ -3434,58 +3610,244 @@ function getQuoteOptions() {
   return getAllOptions('repairs');
 }
 
-function refreshQuoteOptions() {
-  // Rebuild selects in any existing open quote items
-  document.querySelectorAll('.quote-item').forEach(el => {
-    const id = el.id.replace('qi-','');
-    const sel = document.getElementById('qi-type-'+id);
-    if(!sel) return;
-    const currentVal = sel.value;
-    sel.innerHTML = getQuoteOptions().map(o=>`<option>${o}</option>`).join('');
-    // Restore previous selection if still exists
-    if([...sel.options].some(o=>o.value===currentVal)) sel.value = currentVal;
+// ==================== REPAIR ITEM ROW (shared) ====================
+// The same select-qty-unit row is used by the leak quote, the "unrelated items
+// noticed" block and the gutter-clean work order repairs. It used to be three
+// copies of the renderer and three of the collector; it's one of each now, so a
+// change to the picker lands everywhere at once.
+
+/**
+ * Builds the grouped <option> markup for a repair picker.
+ *
+ * `selected` is always kept selectable even when it doesn't match the filter,
+ * so narrowing the list can never silently change what a row is quoting.
+ * 'Other (manual entry)' is always offered last, so a filter that matches
+ * nothing still leaves a way to type the repair in by hand.
+ */
+function repairOptionsHTML(selected, filter) {
+  const available = getQuoteOptions();
+  const q = (filter || '').toLowerCase().trim();
+  const keep = l => !q || l.toLowerCase().includes(q) || l === selected;
+  const opt = l => `<option${l === selected ? ' selected' : ''}>${l}</option>`;
+
+  const known = new Set();
+  const sections = [];
+  REPAIR_GROUPS.forEach(g => {
+    const present = g.labels.filter(l => available.includes(l));
+    present.forEach(l => known.add(l));
+    const shown = present.filter(keep);
+    if (shown.length) sections.push({ group: g.group, labels: shown });
   });
+
+  // Anything REPAIR_GROUPS doesn't know about — items added through Admin.
+  const custom = available.filter(l => !known.has(l) && l !== MANUAL_REPAIR_LABEL).filter(keep);
+  if (custom.length) sections.push({ group: 'Added on this device', labels: custom });
+
+  let html = sections
+    .map(s => `<optgroup label="${s.group}">${s.labels.map(opt).join('')}</optgroup>`)
+    .join('');
+  if (available.includes(MANUAL_REPAIR_LABEL)) {
+    html += `<optgroup label="Not listed">${opt(MANUAL_REPAIR_LABEL)}</optgroup>`;
+  }
+  return html;
 }
 
-function addQuoteItem() {
-  quoteCount++;
-  const id=quoteCount;
-  const div=document.createElement('div');
-  div.className='quote-item'; div.id='qi-'+id;
-  div.innerHTML=`
+// The make-safe rows in the gutter-clean quote are the same control, worded for
+// materials used rather than repairs quoted — so the labels are the only thing
+// that varies between callers.
+const REPAIR_ROW_LABELS = {
+  repair: { pick: 'Repair item', describe: 'Describe repair',
+            placeholder: 'e.g. Supply and install stop end to nominated gutter' },
+  material: { pick: 'Item / material used', describe: 'Describe item',
+              placeholder: 'e.g. Roofing silicone to flash cracked tiles' }
+};
+
+function repairItemRowHTML(id, num, variant) {
+  const t = REPAIR_ROW_LABELS[variant] || REPAIR_ROW_LABELS.repair;
+  return `
     <div class="quote-item-header">
-      <span class="quote-item-num">Item ${id}</span>
-      <button class="remove-btn" onclick="removeQI(${id})">✕ Remove</button>
+      <span class="quote-item-num">Item ${num}</span>
+      <button class="remove-btn" onclick="removeQI('${id}')">✕ Remove</button>
     </div>
-    <label>Repair item</label>
-    <select id="qi-type-${id}" onchange="checkManual(${id})">
-      ${getQuoteOptions().map(o=>`<option>${o}</option>`).join('')}
+    <label>${t.pick}</label>
+    <input type="text" class="repair-filter" id="qi-filter-${id}" placeholder="🔍 Type to narrow the list…"
+      oninput="filterRepairOptions('${id}', this.value)" autocomplete="off" autocorrect="off" autocapitalize="off"/>
+    <select id="qi-type-${id}" onchange="checkManual('${id}')">
+      ${repairOptionsHTML(null, '')}
     </select>
     <div id="qi-manual-wrap-${id}" class="hidden" style="margin-top:8px;">
-      <label>Describe repair</label>
-      <input type="text" id="qi-manual-${id}" placeholder="e.g. Supply and install stop end to nominated gutter"/>
+      <label>${t.describe}</label>
+      <input type="text" id="qi-manual-${id}" placeholder="${t.placeholder}"/>
     </div>
     <div class="row2" style="margin-top:10px;">
       <div><label>Quantity</label><input type="number" id="qi-qty-${id}" value="1" min="1"/></div>
       <div><label>Unit</label><select id="qi-unit-${id}">${getUnitOptions().map(o=>`<option>${o}</option>`).join('')}</select></div>
     </div>`;
-  document.getElementById('quote-items-wrap').appendChild(div);
+}
+
+function appendRepairItemRow(containerId, id, num, variant) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  const div = document.createElement('div');
+  div.className = 'quote-item';
+  div.id = 'qi-' + id;
+  div.innerHTML = repairItemRowHTML(id, num, variant);
+  wrap.appendChild(div);
+}
+
+function collectRepairItemRows(containerId) {
+  const items = [];
+  document.querySelectorAll(`#${containerId} .quote-item`).forEach(el => {
+    const id = el.id.replace('qi-', '');
+    const type = document.getElementById('qi-type-' + id)?.value || '';
+    const manual = document.getElementById('qi-manual-' + id)?.value || '';
+    const qty = parseFloat(document.getElementById('qi-qty-' + id)?.value || '1');
+    const unit = document.getElementById('qi-unit-' + id)?.value || 'Each';
+    const resolvedType = type === MANUAL_REPAIR_LABEL ? manual : type;
+    items.push({ type: resolvedType, rawType: type, qty, unit });
+  });
+  return items;
+}
+
+// Narrows a single row's picker as the roofer types, so a ~50 item list becomes
+// a handful before the native dropdown is even opened.
+function filterRepairOptions(id, query) {
+  const sel = document.getElementById('qi-type-' + id);
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = repairOptionsHTML(current, query);
+  sel.value = current;
+  checkManual(id);
+}
+
+function refreshQuoteOptions() {
+  // Rebuild the pickers in any open rows after the admin list changes,
+  // preserving both the row's selection and whatever it's filtered to.
+  document.querySelectorAll('.quote-item').forEach(el => {
+    const id = el.id.replace('qi-', '');
+    const sel = document.getElementById('qi-type-' + id);
+    if (!sel) return;
+    const currentVal = sel.value;
+    const filter = document.getElementById('qi-filter-' + id)?.value || '';
+    sel.innerHTML = repairOptionsHTML(currentVal, filter);
+    if ([...sel.options].some(o => o.value === currentVal)) sel.value = currentVal;
+  });
+}
+
+function addQuoteItem() {
+  quoteCount++;
+  appendRepairItemRow('quote-items-wrap', String(quoteCount), quoteCount);
 }
 function checkManual(id) {
-  document.getElementById('qi-manual-wrap-'+id).classList.toggle('hidden', document.getElementById('qi-type-'+id).value!=='Other (manual entry)');
+  const manualWrap = document.getElementById('qi-manual-wrap-' + id);
+  const sel = document.getElementById('qi-type-' + id);
+  if (!manualWrap || !sel) return;
+  manualWrap.classList.toggle('hidden', sel.value !== MANUAL_REPAIR_LABEL);
 }
-function removeQI(id) { const el=document.getElementById('qi-'+id); if(el) el.remove(); }
+function removeQI(id) {
+  const el = document.getElementById('qi-' + id);
+  if (!el) return;
+  const wasLeakQuoteRow = el.parentElement?.id === 'quote-items-wrap';
+  el.remove();
+  // Removing a row makes its repair suggestable again.
+  if (wasLeakQuoteRow) renderQuoteSuggestions();
+}
 function collectQuoteItems() {
-  state.quoteItems=[];
-  document.querySelectorAll('#quote-items-wrap .quote-item').forEach(el=>{
-    const id=el.id.replace('qi-','');
-    const type=document.getElementById('qi-type-'+id)?.value||'';
-    const manual=document.getElementById('qi-manual-'+id)?.value||'';
-    const qty=parseFloat(document.getElementById('qi-qty-'+id)?.value||'1');
-    const unit=document.getElementById('qi-unit-'+id)?.value||'Each';
-    const resolvedType = type==='Other (manual entry)' ? manual : type;
-    state.quoteItems.push({type:resolvedType, rawType:type, qty, unit});
+  state.quoteItems = collectRepairItemRows('quote-items-wrap');
+}
+
+// ==================== QUOTE SUGGESTIONS FROM OBSERVATIONS ====================
+/**
+ * Ticking "Broken roof tile" on the observations step and then hunting the
+ * repair picker for "Replace broken tiles" is the same fact entered twice —
+ * five to seven interactions to restate something the app already knows.
+ *
+ * This maps each observation to the repair usually quoted for it, and offers
+ * it as a one-tap suggestion on the quote step.
+ *
+ * Deliberately partial. Observations with no single obvious repair
+ * ("Gutter overflow", "Skylight issue", "Roof penetration issue"), ones whose
+ * fix is a clean rather than a repair ("Blocked gutter", "Blocked downpipe")
+ * and "No obvious leak found" are left unmapped. A suggestion that's wrong
+ * costs more than one that's missing — the roofer still has the full picker.
+ */
+const OBSERVATION_REPAIRS = {
+  'Broken roof tile': 'Replace broken tiles',
+  'Cracked roof tile': 'Replace broken tiles',
+  'Dislodged roof tile': 'Replace broken tiles',
+  'Deteriorated ridge capping': 'Re-bed and repoint ridge caps',
+  'Cracked pointing': 'Repoint ridge caps',
+  'Failed flashing': 'Upgrade flashing',
+  'Deteriorated lead flashing': 'Supply & install Aquaflash soaker under existing lead',
+  'Dektite failure': 'Replace Dektite',
+  'Valley blocked with debris': 'Clear valley debris',
+  'Valley iron issue': 'Replace valley iron',
+  'Poor roof design': 'Full roof inspection required',
+  'Rusted roof sheet': 'Replace roof sheet',
+  'Loose screw fixings': 'Loose or missing screw fixings',
+  'Failed sealant': 'Failed sealant at roof penetration'
+};
+
+// Suggestions waved away this session, so they don't keep coming back when the
+// roofer steps forward and back through the wizard.
+let dismissedSuggestions = new Set();
+
+function quoteSuggestionsFor(observations) {
+  const available = getQuoteOptions();
+  const already = new Set(collectRepairItemRows('quote-items-wrap').map(i => i.rawType));
+  const out = [];
+  (observations || []).forEach(obs => {
+    const repair = OBSERVATION_REPAIRS[obs];
+    if (!repair) return;
+    if (!available.includes(repair)) return;      // deleted in Admin
+    if (already.has(repair) || dismissedSuggestions.has(repair)) return;
+    if (!out.includes(repair)) out.push(repair);  // several observations, one repair
   });
+  return out;
+}
+
+function renderQuoteSuggestions() {
+  const wrap = document.getElementById('quote-suggestions');
+  if (!wrap) return;
+  const suggestions = quoteSuggestionsFor(state.observations);
+  if (!suggestions.length) { wrap.classList.add('hidden'); wrap.innerHTML = ''; return; }
+
+  wrap.classList.remove('hidden');
+  wrap.innerHTML = `
+    <div class="card" style="border-left:4px solid var(--color-green);">
+      <div class="card-title" style="margin-top:0;"><span>💡</span> From what you noted on the roof</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:10px;line-height:1.5;">Tap to add as a repair item — you still set the quantity.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${suggestions.map(r => `
+          <span class="suggest-chip">
+            <button type="button" class="suggest-chip-add" onclick="acceptQuoteSuggestion(${JSON.stringify(r).replace(/"/g, '&quot;')})">+ ${r}</button>
+            <button type="button" class="suggest-chip-x" title="Not needed" onclick="dismissQuoteSuggestion(${JSON.stringify(r).replace(/"/g, '&quot;')})">✕</button>
+          </span>`).join('')}
+      </div>
+    </div>`;
+}
+
+/**
+ * Adds a suggested repair as a real row, with the item pre-picked. The
+ * quantity is deliberately left for the roofer to set — a suggestion becomes a
+ * priced line only once they've confirmed it, so nothing gets quoted that
+ * wasn't consciously chosen.
+ */
+function acceptQuoteSuggestion(repair) {
+  quoteCount++;
+  const id = String(quoteCount);
+  appendRepairItemRow('quote-items-wrap', id, quoteCount);
+  const sel = document.getElementById('qi-type-' + id);
+  if (sel) { sel.value = repair; checkManual(id); }
+  renderQuoteSuggestions();
+  saveDraft();
+  const qty = document.getElementById('qi-qty-' + id);
+  if (qty) { qty.focus(); }
+}
+
+function dismissQuoteSuggestion(repair) {
+  dismissedSuggestions.add(repair);
+  renderQuoteSuggestions();
 }
 
 // ==================== LEAK QUOTE URGENCY ====================
@@ -3515,40 +3877,11 @@ function setUnrelatedUrgency(val) {
 
 function addUnrelatedItem() {
   unrelatedQuoteCount++;
-  const id = 'u' + unrelatedQuoteCount;
-  const div = document.createElement('div');
-  div.className = 'quote-item'; div.id = 'qi-' + id;
-  div.innerHTML = `
-    <div class="quote-item-header">
-      <span class="quote-item-num">Item ${unrelatedQuoteCount}</span>
-      <button class="remove-btn" onclick="removeQI('${id}')">✕ Remove</button>
-    </div>
-    <label>Repair item</label>
-    <select id="qi-type-${id}" onchange="checkManual('${id}')">
-      ${getQuoteOptions().map(o=>`<option>${o}</option>`).join('')}
-    </select>
-    <div id="qi-manual-wrap-${id}" class="hidden" style="margin-top:8px;">
-      <label>Describe repair</label>
-      <input type="text" id="qi-manual-${id}" placeholder="e.g. Supply and install stop end to nominated gutter"/>
-    </div>
-    <div class="row2" style="margin-top:10px;">
-      <div><label>Quantity</label><input type="number" id="qi-qty-${id}" value="1" min="1"/></div>
-      <div><label>Unit</label><select id="qi-unit-${id}">${getUnitOptions().map(o=>`<option>${o}</option>`).join('')}</select></div>
-    </div>`;
-  document.getElementById('unrelated-items-wrap').appendChild(div);
+  appendRepairItemRow('unrelated-items-wrap', 'u' + unrelatedQuoteCount, unrelatedQuoteCount);
 }
 
 function collectUnrelatedItems() {
-  state.unrelatedItems = [];
-  document.querySelectorAll('#unrelated-items-wrap .quote-item').forEach(el => {
-    const id = el.id.replace('qi-','');
-    const type = document.getElementById('qi-type-'+id)?.value || '';
-    const manual = document.getElementById('qi-manual-'+id)?.value || '';
-    const qty = parseFloat(document.getElementById('qi-qty-'+id)?.value || '1');
-    const unit = document.getElementById('qi-unit-'+id)?.value || 'Each';
-    const resolvedType = type === 'Other (manual entry)' ? manual : type;
-    state.unrelatedItems.push({ type: resolvedType, rawType: type, qty, unit });
-  });
+  state.unrelatedItems = collectRepairItemRows('unrelated-items-wrap');
   state.unrelatedReason = document.getElementById('unrelated-reason')?.value.trim() || '';
   state.unrelatedTimeframe = document.getElementById('unrelated-timeframe')?.value || '';
 }
@@ -3563,6 +3896,14 @@ function generateReport() {
   const allLeaks = (leakMode === 'multiple' || leakMode === 'multiple-units')
     ? [...leakEntries, JSON.parse(JSON.stringify(state))]
     : [state];
+
+  // Record what actually made it into a report, so the checklists can pin the
+  // labels this device reaches for most.
+  allLeaks.forEach(leak => {
+    bumpChecklistUse('locations', leak.locations);
+    bumpChecklistUse('observations', leak.observations);
+    bumpChecklistUse('works', leak.works);
+  });
 
   let reportOut = `Inspection type: ${getInspectionReasonLabel()}\n\n`;
   let quoteOut = '';
@@ -3714,10 +4055,11 @@ function generateReport() {
   // localStorage quota long before the 50-report cap is reached.
   const draftState = JSON.parse(JSON.stringify(state));
   draftState.internalPhotos = [];
-  const draft={id:Date.now(),date:new Date().toLocaleDateString('en-AU'),location:locStr0,status:'complete',report:reportOut.trim(),quote:quoteOut.trim(),adminBreakdown,state:draftState};
+  const draft={id:Date.now(),date:new Date().toLocaleDateString('en-AU'),location:locStr0,status:'complete',report:reportOut.trim(),quote:quoteOut.trim(),adminBreakdown,state:draftState,resume:captureActiveFlow()};
   savedReports.unshift(draft);
   if(savedReports.length>50) savedReports=savedReports.slice(0,50);
   localStorage.setItem('jsj_reports',JSON.stringify(savedReports));
+  finishDraft();
   showPage('output');
   toast('Report generated!');
 }
@@ -3749,11 +4091,55 @@ function renderSaved() {
   list.innerHTML=savedReports.map((r,i)=>`
     <div class="report-card" onclick="loadReport(${i})">
       <div class="report-card-top">
-        <div class="report-card-title">Leak report — ${r.location||'Unknown location'}</div>
+        <div class="report-card-title">${SAVED_REPORT_TITLES[r.type] || 'Leak report'}${r.location ? ' — ' + r.location : ''}</div>
         <span class="badge badge-complete">${r.status}</span>
       </div>
       <div class="report-card-meta">${r.date} &nbsp;·&nbsp; <span style="color:var(--text3);">Tap to view</span></div>
+      ${r.resume ? `<button class="btn btn-secondary btn-sm" style="margin-top:10px;" onclick="event.stopPropagation();resumeSavedReport(${i})">✏️ Reopen &amp; edit</button>` : ''}
     </div>`).join('');
+}
+
+const SAVED_REPORT_TITLES = {
+  gutter: 'Gutter clean / roof report quote',
+  inspection: 'Roof inspection report',
+  gutterreport: 'Gutter clean work order'
+};
+
+/**
+ * Reopens a finished report back into its form.
+ *
+ * One wrong tick used to mean redoing the whole thing, because a saved report
+ * was text you could only read. Every report now carries the same snapshot the
+ * autosave uses, so it can go back on screen through exactly the same restore
+ * path — there's no second way of rebuilding a form to keep in sync.
+ *
+ * Regenerating afterwards saves a new report rather than overwriting; the list
+ * is newest-first, so the corrected one sits on top.
+ */
+function resumeSavedReport(i) {
+  const r = savedReports[i];
+  if (!r || !r.resume) return;
+  const flow = DRAFT_FLOWS[r.resume.flow];
+  if (!flow) { toast('That report cannot be reopened'); return; }
+
+  const existing = loadDraft();
+  if (existing && !confirm(`You have an unfinished ${existing.label.toLowerCase()}. Reopening this report will discard it.\n\nReopen anyway?`)) return;
+
+  restoringDraft = true;
+  let navigate;
+  try {
+    navigate = flow.restore(r.resume.data);
+  } catch (e) {
+    console.warn('Could not reopen report:', e);
+    restoringDraft = false;
+    toast('That report cannot be reopened');
+    return;
+  }
+  activeDraftFlow = r.resume.flow;
+  showPage(flow.page);
+  restoringDraft = false;
+  if (navigate) navigate();
+  toast(r.resume.photosDropped ? 'Reopened — photos need retaking' : 'Reopened for editing');
 }
 function loadReport(i) {
   const r=savedReports[i];
@@ -3819,6 +4205,8 @@ function resetForm() {
   document.getElementById('difficult-reason-wrap').classList.add('hidden');
   document.getElementById('quote-items-wrap').innerHTML='';
   quoteCount=0; setYN('yes'); setQuoteYN('yes');
+  dismissedSuggestions = new Set();
+  document.getElementById('quote-suggestions')?.classList.add('hidden');
   setLeakUrgency(false);
 
   // Reset unrelated items section
@@ -3921,52 +4309,12 @@ window.addEventListener('offline',updateOnlineStatus);
 updateOnlineStatus();
 
 // ==================== GUTTER CLEAN ====================
-const DEFAULT_GC_RATE = 230;
+// The gutter-clean rate lives in RATE_CONFIG with every other rate.
 let gcState = { quoteType: '', screen: 'none', roof: '', access: '', men: '2', hours: '3 hours', menQ2: '2', hoursQ2: '4 hours', notes: '', poorRoof: false, rrRoof: '', rrAccess: '', rrMen: '2', rrHours: '3 hours',
   tileProfile: '', tileProfileOther: '', tilePhoto: null,
   repairsFound: false, repairItems: [], repairsUrgent: false, repairUrgentKeys: [], repairsTimeframe: '', repairsLocation: '', repairsMen: '2', repairsHours: '2 hours',
   makeSafeDone: false, makeSafeNotes: '', makeSafeItems: [], makeSafeMen: '2', makeSafeHours: '2 hours' };
 let gcCurrentSec = 0;
-
-function getGCRate() {
-  const stored = parseFloat(localStorage.getItem('jsj_gc_rate'));
-  if (!isNaN(stored) && stored > 0) return stored;
-  const remote = getRemoteRate('gc_rate');
-  return remote !== null ? remote : DEFAULT_GC_RATE;
-}
-function saveGCRate(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('gc-rate-input'+suffix);
-  const val = parseFloat(input.value);
-  if(!isNaN(val) && val > 0) localStorage.setItem('jsj_gc_rate', val);
-  else if(input.value === '') localStorage.removeItem('jsj_gc_rate');
-  updateGCRatePreview('');
-  updateGCRatePreview('-hub');
-  syncGCRateInputs();
-}
-function updateGCRatePreview(suffix) {
-  suffix = suffix || '';
-  const rate = getGCRate();
-  const el = document.getElementById('gc-rate-preview'+suffix);
-  if(!el) return;
-  el.innerHTML = `<strong>Example:</strong> 2 men × 3 hours × $${rate.toFixed(2)} = <strong>$${(2*3*rate).toFixed(2)} + GST</strong><br><strong>Formula:</strong> men × hours × $${rate.toFixed(2)}`;
-}
-function syncGCRateInputs() {
-  const rate = getGCRate();
-  const main = document.getElementById('gc-rate-input');
-  const hub = document.getElementById('gc-rate-input-hub');
-  if(main) main.value = rate;
-  if(hub) hub.value = rate;
-}
-function initGCAdminRate(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('gc-rate-input'+suffix);
-  if(input) {
-    input.placeholder = getRemoteRate('gc_rate') !== null ? getRemoteRate('gc_rate') : DEFAULT_GC_RATE;
-    input.value = getGCRate();
-    updateGCRatePreview(suffix);
-  }
-}
 
 function setGCScreen(val) {
   gcState.screen = val;
@@ -4249,40 +4597,11 @@ function setGCMakeSafeYN(val) {
 
 function addGCMakeSafeItem() {
   gcMakeSafeItemCount++;
-  const id = 'gcms' + gcMakeSafeItemCount;
-  const div = document.createElement('div');
-  div.className = 'quote-item'; div.id = 'qi-' + id;
-  div.innerHTML = `
-    <div class="quote-item-header">
-      <span class="quote-item-num">Item ${gcMakeSafeItemCount}</span>
-      <button class="remove-btn" onclick="removeQI('${id}')">✕ Remove</button>
-    </div>
-    <label>Item / material used</label>
-    <select id="qi-type-${id}" onchange="checkManual('${id}')">
-      ${getQuoteOptions().map(o=>`<option>${o}</option>`).join('')}
-    </select>
-    <div id="qi-manual-wrap-${id}" class="hidden" style="margin-top:8px;">
-      <label>Describe item</label>
-      <input type="text" id="qi-manual-${id}" placeholder="e.g. Roofing silicone to flash cracked tiles"/>
-    </div>
-    <div class="row2" style="margin-top:10px;">
-      <div><label>Quantity</label><input type="number" id="qi-qty-${id}" value="1" min="1"/></div>
-      <div><label>Unit</label><select id="qi-unit-${id}">${getUnitOptions().map(o=>`<option>${o}</option>`).join('')}</select></div>
-    </div>`;
-  document.getElementById('gc-makesafe-items-wrap').appendChild(div);
+  appendRepairItemRow('gc-makesafe-items-wrap', 'gcms' + gcMakeSafeItemCount, gcMakeSafeItemCount, 'material');
 }
 
 function collectGCMakeSafeItems() {
-  gcState.makeSafeItems = [];
-  document.querySelectorAll('#gc-makesafe-items-wrap .quote-item').forEach(el => {
-    const id = el.id.replace('qi-','');
-    const type = document.getElementById('qi-type-'+id)?.value || '';
-    const manual = document.getElementById('qi-manual-'+id)?.value || '';
-    const qty = parseFloat(document.getElementById('qi-qty-'+id)?.value || '1');
-    const unit = document.getElementById('qi-unit-'+id)?.value || 'Each';
-    const resolvedType = type === 'Other (manual entry)' ? manual : type;
-    gcState.makeSafeItems.push({ type: resolvedType, rawType: type, qty, unit });
-  });
+  gcState.makeSafeItems = collectRepairItemRows('gc-makesafe-items-wrap');
   gcState.makeSafeNotes = document.getElementById('gc-makesafe-notes')?.value.trim() || '';
   gcState.makeSafeMen = document.getElementById('gc-makesafe-men')?.value || '2';
   gcState.makeSafeHours = document.getElementById('gc-makesafe-hours')?.value || '2 hours';
@@ -4392,6 +4711,8 @@ function gcGoSec(n) {
 
   gcCurrentSec = n;
   window.scrollTo(0,0);
+  saveDraft();
+  markStep('gutter quote', n);
 }
 
 function buildGutterScope(screen, notes, railing) {
@@ -4470,6 +4791,7 @@ function generateRoofReportQuote() {
     adminPanel.classList.add('hidden');
   }
 
+  finishDraft();
   showPage('gutter-output');
   toast('Quote generated!');
 }
@@ -4706,6 +5028,7 @@ function generateGutterQuote() {
   }
 
   gcRenderQuotePhotos('gc');
+  finishDraft();
   showPage('gutter-output');
   toast('Quote generated!');
 }
@@ -4730,7 +5053,8 @@ function saveGutterReport() {
     report: quote + (quote2 ? '\n\n─────\n\n' + quote2 : ''),
     quote: quote,
     adminBreakdown: document.getElementById('gutter-admin-content')?.textContent || '',
-    type: 'gutter'
+    type: 'gutter',
+    resume: captureActiveFlow()
   };
   savedReports.unshift(r);
   if(savedReports.length > 50) savedReports = savedReports.slice(0, 50);
@@ -5030,6 +5354,7 @@ function riAdminDeleteCustom(kind, idx) {
 function riRenderAdminPage() {
   riRenderAdminSection('tile');
   riRenderAdminSection('metal');
+  initDefaultDownpipeSizeAdmin();
 }
 
 // Allow Enter key to add for RI admin inputs
@@ -5131,6 +5456,8 @@ function riGoSec(n) {
   }
   riCurrentSec = n;
   window.scrollTo(0,0);
+  saveDraft();
+  markStep('roof inspection', n);
 }
 
 function setRIMode(val) {
@@ -5166,7 +5493,7 @@ function riItemRowHTML(item, scopeId, existingData) {
     <div class="ri-item-label">${item.label}${item.unit ? ` <span class="ri-item-unit">(${item.unit})</span>` : ''}</div>
     <div class="ri-stepper">
       <button type="button" class="ri-stepper-btn" onclick="riAdjustQty('${scopeId}','${item.id}',-1)">−</button>
-      <input type="number" min="0" class="ri-stepper-input" id="ri-qty-${scopeId}-${item.id}" value="${data.qty||0}" onchange="riSetQty('${scopeId}','${item.id}',this.value)"/>
+      <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-qty-${scopeId}-${item.id}" value="${data.qty||0}" onchange="riSetQty('${scopeId}','${item.id}',this.value)"/>
       <button type="button" class="ri-stepper-btn" onclick="riAdjustQty('${scopeId}','${item.id}',1)">+</button>
     </div>
   </div>`;
@@ -5195,7 +5522,7 @@ function riDownpipePromptsHTML(item, scopeId, data) {
     <div class="ri-item-label">Number of downpipes</div>
     <div class="ri-stepper">
       <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipeQty('${scopeId}','${item.id}','numDownpipes',-1)">−</button>
-      <input type="number" min="0" class="ri-stepper-input" id="ri-dp-numDownpipes-${scopeId}-${item.id}" value="${numDownpipes}" onchange="riSetDownpipeField('${scopeId}','${item.id}','numDownpipes',this.value)"/>
+      <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-dp-numDownpipes-${scopeId}-${item.id}" value="${numDownpipes}" onchange="riSetDownpipeField('${scopeId}','${item.id}','numDownpipes',this.value)"/>
       <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipeQty('${scopeId}','${item.id}','numDownpipes',1)">+</button>
     </div>
   </div>`;
@@ -5217,7 +5544,9 @@ function riDownpipePromptsHTML(item, scopeId, data) {
   if(numDownpipes > 0 && sameSize === false) {
     if(!dp.pipes) dp.pipes = [];
     for(let i = 0; i < numDownpipes; i++) {
-      if(!dp.pipes[i]) dp.pipes[i] = {};
+      // A new per-pipe row starts on the office's default size rather than
+      // "Select size..." — one less decision per downpipe.
+      if(!dp.pipes[i]) dp.pipes[i] = { size: getDefaultDownpipeSize() };
       html += riDownpipeSizeRowHTML(item, scopeId, 'pipe' + i, dp.pipes[i], i + 1);
     }
   }
@@ -5262,7 +5591,7 @@ function riDownpipeSizeRowHTML(item, scopeId, pipeKey, pipeData, pipeNum) {
       <div class="ri-item-label">L/m ${pipeNum ? '(this downpipe)' : '(per downpipe)'}</div>
       <div class="ri-stepper">
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','lm',-1)">−</button>
-        <input type="number" min="0" class="ri-stepper-input" id="ri-dp-lm-${scopeId}-${item.id}-${pipeKey}" value="${lm}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','lm',this.value)"/>
+        <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-dp-lm-${scopeId}-${item.id}-${pipeKey}" value="${lm}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','lm',this.value)"/>
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','lm',1)">+</button>
       </div>
     </div>
@@ -5275,7 +5604,7 @@ function riDownpipeSizeRowHTML(item, scopeId, pipeKey, pipeData, pipeNum) {
       <div class="ri-item-label">90° bends</div>
       <div class="ri-stepper">
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','bend90',-1)">−</button>
-        <input type="number" min="0" class="ri-stepper-input" id="ri-dp-bend90-${scopeId}-${item.id}-${pipeKey}" value="${bend90}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','bend90',this.value)"/>
+        <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-dp-bend90-${scopeId}-${item.id}-${pipeKey}" value="${bend90}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','bend90',this.value)"/>
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','bend90',1)">+</button>
       </div>
     </div>
@@ -5283,7 +5612,7 @@ function riDownpipeSizeRowHTML(item, scopeId, pipeKey, pipeData, pipeNum) {
       <div class="ri-item-label">45° bends</div>
       <div class="ri-stepper">
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','bend45',-1)">−</button>
-        <input type="number" min="0" class="ri-stepper-input" id="ri-dp-bend45-${scopeId}-${item.id}-${pipeKey}" value="${bend45}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','bend45',this.value)"/>
+        <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-dp-bend45-${scopeId}-${item.id}-${pipeKey}" value="${bend45}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','bend45',this.value)"/>
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','bend45',1)">+</button>
       </div>
     </div>`;
@@ -5339,16 +5668,45 @@ function riSetColour(scopeId, itemId, key, val) {
   scope.items[itemId].colours[key] = val;
 }
 
+/**
+ * The downpipe size the office sees most often, set once in Admin and used to
+ * pre-fill each new downpipe row. Left blank by default — the app shouldn't
+ * guess a size that ends up in a quote.
+ */
+function getDefaultDownpipeSize() {
+  const stored = localStorage.getItem('jsj_default_downpipe_size') || '';
+  return RI_DOWNPIPE_SIZES.includes(stored) ? stored : '';
+}
+function saveDefaultDownpipeSize(val) {
+  if (val) localStorage.setItem('jsj_default_downpipe_size', val);
+  else localStorage.removeItem('jsj_default_downpipe_size');
+  toast(val ? `Default downpipe size: ${val}` : 'Default downpipe size cleared');
+}
+function initDefaultDownpipeSizeAdmin() {
+  const sel = document.getElementById('default-downpipe-size');
+  if (sel) sel.value = getDefaultDownpipeSize();
+}
+
 function riSetDownpipeField(scopeId, itemId, field, val) {
   const scope = riGetScopeData(scopeId);
   if(!scope) return;
   if(!scope.items[itemId]) scope.items[itemId] = { qty: 0, colours: {} };
   if(!scope.items[itemId].downpipe) scope.items[itemId].downpipe = {};
+  const dp = scope.items[itemId].downpipe;
 
   if(field === 'numDownpipes') {
-    scope.items[itemId].downpipe[field] = Math.max(0, parseInt(val) || 0);
+    const before = dp.numDownpipes || 0;
+    dp[field] = Math.max(0, parseInt(val) || 0);
+    // Entering a count used to leave "are they all the same size?" unanswered,
+    // forcing a decision on every downpipe. Same-size is the common case, so
+    // assert it and let the roofer correct it — the No button is right there.
+    if (before === 0 && dp[field] > 0 && dp.sameSize === undefined) {
+      dp.sameSize = true;
+      if (!dp.shared) dp.shared = {};
+      if (!dp.shared.size) dp.shared.size = getDefaultDownpipeSize();
+    }
   } else {
-    scope.items[itemId].downpipe[field] = val;
+    dp[field] = val;
   }
 
   // Count, same/different toggle, and nozzles all change which fields are visible — re-render
@@ -5437,7 +5795,7 @@ function riCustomItemsHTML(scopeId) {
       <div class="ri-item-label">${ci.label}${ci.unit ? ` <span class="ri-item-unit">(${ci.unit})</span>` : ''}</div>
       <div class="ri-stepper">
         <button type="button" class="ri-stepper-btn" onclick="riAdjustCustomQty('${scopeId}',${idx},-1)">−</button>
-        <input type="number" min="0" class="ri-stepper-input" id="ri-custom-qty-${scopeId}-${idx}" value="${ci.qty}" onchange="riSetCustomQty('${scopeId}',${idx},this.value)"/>
+        <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-custom-qty-${scopeId}-${idx}" value="${ci.qty}" onchange="riSetCustomQty('${scopeId}',${idx},this.value)"/>
         <button type="button" class="ri-stepper-btn" onclick="riAdjustCustomQty('${scopeId}',${idx},1)">+</button>
         <button type="button" class="admin-del-btn" onclick="riRemoveCustomItem('${scopeId}',${idx})">✕</button>
       </div>
@@ -5498,7 +5856,7 @@ function riCustomItemsHTMLInner(scopeId) {
       <div class="ri-item-label">${ci.label}${ci.unit ? ` <span class="ri-item-unit">(${ci.unit})</span>` : ''}</div>
       <div class="ri-stepper">
         <button type="button" class="ri-stepper-btn" onclick="riAdjustCustomQty('${scopeId}',${idx},-1)">−</button>
-        <input type="number" min="0" class="ri-stepper-input" id="ri-custom-qty-${scopeId}-${idx}" value="${ci.qty}" onchange="riSetCustomQty('${scopeId}',${idx},this.value)"/>
+        <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-custom-qty-${scopeId}-${idx}" value="${ci.qty}" onchange="riSetCustomQty('${scopeId}',${idx},this.value)"/>
         <button type="button" class="ri-stepper-btn" onclick="riAdjustCustomQty('${scopeId}',${idx},1)">+</button>
         <button type="button" class="admin-del-btn" onclick="riRemoveCustomItem('${scopeId}',${idx})">✕</button>
       </div>
@@ -5550,7 +5908,17 @@ function riRenameBlock(id, name) {
 
 function riRenderBlocks() {
   const container = document.getElementById('ri-blocks-container');
-  container.innerHTML = riState.blocks.map(block => `
+  container.innerHTML = riState.blocks.map((block, i) => {
+    // Strata roofs repeat: block 2 is usually block 1 with a few numbers
+    // changed. Offer to copy the previous block so it's an edit, not a
+    // re-entry of all 27 items. Only shown where there's something to copy.
+    const prev = i > 0 ? riState.blocks[i - 1] : null;
+    const prevHasEntries = prev && (Object.values(prev.items || {}).some(it => (it.qty || 0) > 0)
+                                    || (prev.customItems || []).length > 0);
+    const copyBtn = prevHasEntries
+      ? `<button class="btn btn-secondary btn-sm" style="margin-bottom:10px;" onclick="riCopyPreviousBlock('${block.id}')">⧉ Same as ${prev.name || 'previous block'}</button>`
+      : '';
+    return `
     <div class="ri-block-card" id="ri-block-${block.id}">
       <div class="ri-block-header">
         <div class="ri-block-title-row">
@@ -5559,11 +5927,37 @@ function riRenderBlocks() {
         </div>
         <button class="ri-block-remove" onclick="riRemoveBlock('${block.id}')">✕ Remove</button>
       </div>
+      ${copyBtn}
       ${riSearchBarHTML(block.id)}
       <div id="ri-item-list-${block.id}">${riRenderItemList(block.id)}</div>
       ${riCustomItemsHTML(block.id)}
     </div>
-  `).join('');
+  `;
+  }).join('');
+}
+
+/**
+ * Copies the preceding block's quantities, colours and custom items into this
+ * one, so the roofer edits the differences instead of entering everything
+ * again. Deep-cloned — the two blocks must stay independent afterwards.
+ *
+ * Asks first when the target already has entries, since this overwrites them.
+ */
+function riCopyPreviousBlock(blockId) {
+  const idx = riState.blocks.findIndex(b => b.id === blockId);
+  if (idx < 1) return;
+  const target = riState.blocks[idx];
+  const source = riState.blocks[idx - 1];
+
+  const targetHasEntries = Object.values(target.items || {}).some(it => (it.qty || 0) > 0)
+                        || (target.customItems || []).length > 0;
+  if (targetHasEntries && !confirm(`Replace everything entered for ${target.name || 'this block'} with a copy of ${source.name || 'the previous block'}?`)) return;
+
+  target.items = JSON.parse(JSON.stringify(source.items || {}));
+  target.customItems = JSON.parse(JSON.stringify(source.customItems || []));
+  riRenderBlocks();
+  saveDraft();
+  toast(`Copied from ${source.name || 'previous block'}`);
 }
 
 function riRenderContinuous() {
@@ -5987,6 +6381,7 @@ function generateInspectionReport() {
 
   document.getElementById('inspection-output').value = report.trim();
   renderPhotoStrip('inspection-photos', riState.tilePhoto ? [{ title: 'Tile profile photo', photos: [riState.tilePhoto] }] : []);
+  finishDraft();
   showPage('inspection-output');
   toast('Report generated!');
 }
@@ -6004,7 +6399,8 @@ function saveInspectionReport() {
     report: report,
     quote: report,
     adminBreakdown: '',
-    type: 'inspection'
+    type: 'inspection',
+    resume: captureActiveFlow()
   };
   savedReports.unshift(r);
   if(savedReports.length > 50) savedReports = savedReports.slice(0, 50);
@@ -6069,6 +6465,583 @@ function resetInspectionForm() {
   document.getElementById('mm-draw-stage')?.classList.remove('hidden');
   document.getElementById('mm-areas-stage')?.classList.add('hidden');
 }
+
+// ==================== STEP TIMING ====================
+/**
+ * Everything in this round of simplification was sized by counting taps by
+ * hand. That's a reasonable way to start and a poor way to continue, so the
+ * app now measures how long each step actually takes.
+ *
+ * Medians, not means — one form left open on the roof while someone takes a
+ * phone call would drag an average anywhere. Kept on the device and shown in
+ * the passcode-protected admin hub; nothing is transmitted.
+ */
+const STEP_TIMING_KEY = 'jsj_step_timings';
+const MAX_SAMPLES_PER_STEP = 40;
+// Longer than this and the phone was almost certainly in a pocket, not in use.
+const STEP_TIMING_CEILING_MS = 10 * 60 * 1000;
+
+let currentStepKey = null;
+let currentStepStarted = 0;
+
+// Human-readable flow names for the timing table.
+const FLOW_TIMING_LABEL = {
+  leak: 'leak', gc: 'gutter quote', ri: 'roof inspection', gr: 'gutter work order'
+};
+
+function loadStepTimings() {
+  try { return JSON.parse(localStorage.getItem(STEP_TIMING_KEY) || '{}'); } catch(e) { return {}; }
+}
+
+// Closes off the step being left and opens the next one.
+function markStep(flow, sec) {
+  const now = Date.now();
+  if (currentStepKey && currentStepStarted) {
+    const elapsed = now - currentStepStarted;
+    if (elapsed > 500 && elapsed < STEP_TIMING_CEILING_MS) {
+      const all = loadStepTimings();
+      const samples = all[currentStepKey] || (all[currentStepKey] = []);
+      samples.push(Math.round(elapsed / 1000));
+      if (samples.length > MAX_SAMPLES_PER_STEP) all[currentStepKey] = samples.slice(-MAX_SAMPLES_PER_STEP);
+      try { localStorage.setItem(STEP_TIMING_KEY, JSON.stringify(all)); } catch(e) {}
+    }
+  }
+  currentStepKey = (flow && sec !== undefined && sec !== null) ? `${flow}:${sec}` : null;
+  currentStepStarted = now;
+}
+
+function median(nums) {
+  const s = [...nums].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2);
+}
+
+function renderStepTimings() {
+  const el = document.getElementById('step-timing-summary');
+  if (!el) return;
+  const all = loadStepTimings();
+  const rows = Object.entries(all)
+    .filter(([, samples]) => samples.length)
+    .sort((a, b) => median(b[1]) - median(a[1]));
+
+  if (!rows.length) {
+    el.innerHTML = `<div style="font-size:13px;color:var(--color-text-secondary);">No timings yet — they build up as forms are filled in.</div>`;
+    return;
+  }
+  const fmt = s => s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`;
+  el.innerHTML = `
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;">Slowest first.</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;">
+      <tr style="text-align:left;color:var(--color-text-tertiary);font-size:11px;text-transform:uppercase;letter-spacing:.06em;">
+        <th style="padding:4px 0;">Step</th><th style="padding:4px 0;">Median</th><th style="padding:4px 0;">Samples</th>
+      </tr>
+      ${rows.map(([key, samples]) => `
+        <tr style="border-top:1px solid var(--color-border-light);">
+          <td style="padding:6px 0;">${key}</td>
+          <td style="padding:6px 0;font-weight:600;">${fmt(median(samples))}</td>
+          <td style="padding:6px 0;color:var(--color-text-secondary);">${samples.length}</td>
+        </tr>`).join('')}
+    </table>`;
+}
+
+function resetStepTimings() {
+  if (!confirm("Clear the step timings recorded on this device?")) return;
+  localStorage.removeItem(STEP_TIMING_KEY);
+  renderStepTimings();
+  toast('Timings cleared');
+}
+
+// ==================== DRAFTS (autosave & resume) ====================
+/**
+ * Nothing used to be written to storage until Generate was tapped, so a phone
+ * call, a locked screen, or iOS evicting the PWA lost the entire form. That
+ * isn't just the cost of filling it in once — it's the reason a report ends up
+ * written in the truck afterwards from memory, which is exactly what the app
+ * exists to prevent.
+ *
+ * Every step change now snapshots the flow being filled, and the home screen
+ * offers to pick it back up.
+ *
+ * Photos are deliberately excluded, for the same reason saved reports exclude
+ * them: base64 images would exhaust the localStorage quota long before anything
+ * else does. The resume card says how many were dropped rather than letting a
+ * roofer discover it silently.
+ */
+const DRAFT_KEY = 'jsj_draft';
+
+// Which flow is currently being filled — set by openSection() / resumeDraft().
+let activeDraftFlow = null;
+// Suppresses autosave while a restore is mid-flight, so the partially-applied
+// DOM can't overwrite the draft we're reading from.
+let restoringDraft = false;
+
+// Inverse of getChecked() — ticks exactly the labels given, unticks the rest.
+function setChecked(gridId, labels) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  const want = new Set(labels || []);
+  grid.querySelectorAll('.check-item').forEach(el => {
+    const label = el.querySelector('.check-label')?.textContent.trim();
+    el.classList.toggle('checked', want.has(label));
+  });
+}
+
+// Rebuilds a set of repair rows from collected item data. Returns the count so
+// callers can restore their row counter.
+function restoreRepairItemRows(containerId, items, idPrefix, variant) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return 0;
+  wrap.innerHTML = '';
+  (items || []).forEach((item, i) => {
+    const num = i + 1;
+    const id = idPrefix + num;
+    appendRepairItemRow(containerId, id, num, variant);
+    const sel = document.getElementById('qi-type-' + id);
+    if (sel && item.rawType) {
+      // The label may have been deleted from the admin list since the draft was
+      // saved. Keep it selectable rather than silently snapping the row to a
+      // different repair.
+      if (![...sel.options].some(o => o.value === item.rawType)) {
+        sel.insertAdjacentHTML('afterbegin', `<option>${item.rawType}</option>`);
+      }
+      sel.value = item.rawType;
+      checkManual(id);
+    }
+    if (item.rawType === MANUAL_REPAIR_LABEL) {
+      const manual = document.getElementById('qi-manual-' + id);
+      if (manual) manual.value = item.type || '';
+    }
+    const qty = document.getElementById('qi-qty-' + id);
+    if (qty) qty.value = item.qty ?? 1;
+    const unit = document.getElementById('qi-unit-' + id);
+    if (unit) unit.value = item.unit || 'Each';
+  });
+  return (items || []).length;
+}
+
+function setValue(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.value = val ?? '';
+}
+
+// Strips base64 photos out of an access-requirements snapshot.
+function accessReqForDraft(prefix) {
+  const d = getAccessReqData(prefix);
+  return { reqs: [...d.reqs], ewpLocation: d.ewpLocation, ewpPhotos: [] };
+}
+function restoreAccessReq(prefix, saved, containerId) {
+  accessReqStore[prefix] = {
+    reqs: saved?.reqs ? [...saved.reqs] : [],
+    ewpLocation: saved?.ewpLocation || '',
+    ewpPhotos: []
+  };
+  if (containerId && document.getElementById(containerId)) renderAccessReqCard(containerId, prefix);
+}
+
+/**
+ * One entry per form flow:
+ *   label   — what the resume card calls it
+ *   sync    — pull the on-screen step into state before snapshotting
+ *   photos  — how many photos this draft is dropping
+ *   capture — the serialisable snapshot
+ *   restore — put it back on screen, then return the step to navigate to
+ */
+const DRAFT_FLOWS = {
+  leak: {
+    label: 'Leak report',
+    page: 'form',
+    sync: () => { collectSec(currentSec); collectUnrelatedItems(); },
+    photos: () => internalPhotos.length + (leakTilePhoto ? 1 : 0) +
+                  (accessReqStore['leak']?.ewpPhotos.length || 0),
+    capture: () => ({
+      sec: currentSec,
+      // generateReport copies the captured photos onto state just before
+      // saving, so strip them here too — a snapshot must never be the thing
+      // that puts base64 images back into localStorage.
+      state: { ...state, internalPhotos: [] },
+      leakMode,
+      leakEntries: (leakEntries || []).map(l => ({ ...l, internalPhotos: [] })),
+      currentLeakNum,
+      inspectionReason,
+      reasonOther: document.getElementById('reason-other-input')?.value || '',
+      leakRoofType, leakTileProfile,
+      tileProfileOther: document.getElementById('leak-tile-profile-other')?.value || '',
+      accessReq: accessReqForDraft('leak'),
+      unrelatedLabour: {
+        men: document.getElementById('unrelated-labour-tradesmen')?.value || '2',
+        time: document.getElementById('unrelated-labour-time')?.value || '2 hours'
+      }
+    }),
+    restore: (d) => {
+      resetForm();
+      state = d.state;
+      leakEntries = d.leakEntries || [];
+      currentLeakNum = d.currentLeakNum || 1;
+
+      setInspectionReason(d.inspectionReason || 'leak');
+      setValue('reason-other-input', d.reasonOther);
+      setLeakMode(d.leakMode || 'single');
+      setYN(state.liaised || 'yes');
+
+      setValue('access-type', state.accessType);
+      const diff = document.getElementById('difficult-access');
+      if (diff) diff.checked = !!state.difficultAccess;
+      toggleDifficult();
+      setValue('difficult-reason', state.difficultReason);
+
+      setLeakRoofType(d.leakRoofType || '');
+      setLeakTileProfile(d.leakTileProfile || '');
+      setValue('leak-tile-profile-other', d.tileProfileOther);
+      restoreAccessReq('leak', d.accessReq, 'leak-accessreq-container');
+
+      setValue('leak-unit-number', state.unitNumber);
+      setChecked('location-checks', state.locations);
+      setValue('location-other', state.locationOther);
+      setChecked('obs-checks', state.observations);
+      setValue('obs-other', state.obsOther);
+      setChecked('works-checks', state.works);
+      setValue('works-other', state.worksOther);
+
+      setQuoteYN(state.quoteRequired || 'yes');
+      setLeakUrgency(!!state.leakUrgent);
+      quoteCount = restoreRepairItemRows('quote-items-wrap', state.quoteItems, '');
+      setValue('labour-tradesmen', state.labourTradesmen || '2');
+      setValue('labour-time', state.labourTime || '2 hours');
+
+      // Rows first, so setUnrelatedYN doesn't add a spurious blank one.
+      unrelatedQuoteCount = restoreRepairItemRows('unrelated-items-wrap', state.unrelatedItems, 'u');
+      setUnrelatedYN(!!state.unrelatedNoticed);
+      setUnrelatedUrgency(!!state.unrelatedUrgent);
+      setValue('unrelated-reason', state.unrelatedReason);
+      setValue('unrelated-timeframe', state.unrelatedTimeframe);
+      setValue('unrelated-labour-tradesmen', d.unrelatedLabour?.men || '2');
+      setValue('unrelated-labour-time', d.unrelatedLabour?.time || '2 hours');
+
+      updateMultiLeakBanner();
+      return () => goSec(d.sec || 0);
+    }
+  },
+
+  gc: {
+    label: 'Gutter clean / roof report quote',
+    page: 'gutter',
+    sync: () => { collectGCRepairItems(); collectGCMakeSafeItems(); },
+    photos: () => (gcState.tilePhoto ? 1 : 0) +
+                  (accessReqStore['gc']?.ewpPhotos.length || 0) +
+                  (accessReqStore['gc-rr']?.ewpPhotos.length || 0),
+    capture: () => ({
+      sec: gcCurrentSec,
+      gcState: { ...gcState, tilePhoto: null },
+      repairsScope: gcRepairsScope,
+      accessReq: accessReqForDraft('gc'),
+      accessReqRR: accessReqForDraft('gc-rr')
+    }),
+    restore: (d) => {
+      resetGutterForm();
+      gcState = d.gcState;
+      gcRepairsScope = d.repairsScope || { items: {}, customItems: [] };
+
+      setGCQuoteType(gcState.quoteType || '');
+      setGCScreen(gcState.screen || 'none');
+      setGCRoof(gcState.roof || '');
+      setGCAccess(gcState.access || '');
+      setGCRRRoof(gcState.rrRoof || '');
+      setGCRRAccess(gcState.rrAccess || '');
+      gcSetTileProfile(gcState.tileProfile || '');
+      setValue('gc-tile-profile-other', gcState.tileProfileOther);
+      restoreAccessReq('gc', d.accessReq, 'gc-accessreq-container');
+      restoreAccessReq('gc-rr', d.accessReqRR, 'gc-rr-accessreq-container');
+
+      setValue('gc-men', gcState.men); setValue('gc-hours', gcState.hours);
+      setValue('gc-men-q2', gcState.menQ2); setValue('gc-hours-q2', gcState.hoursQ2);
+      setValue('gc-rr-men', gcState.rrMen); setValue('gc-rr-hours', gcState.rrHours);
+      setValue('gc-notes', gcState.notes);
+
+      setGCPoorRoof(!!gcState.poorRoof);
+      setGCRepairsYN(!!gcState.repairsFound);
+      if (gcState.repairsFound) gcRenderRepairsItemList();
+      setValue('gc-repairs-location', gcState.repairsLocation);
+      setValue('gc-repairs-men', gcState.repairsMen);
+      setValue('gc-repairs-hours', gcState.repairsHours);
+      setValue('gc-repairs-timeframe', gcState.repairsTimeframe);
+      setGCRepairsUrgency(!!gcState.repairsUrgent);
+
+      gcMakeSafeItemCount = restoreRepairItemRows(
+        'gc-makesafe-items-wrap', gcState.makeSafeItems, 'gcms', 'material');
+      setGCMakeSafeYN(!!gcState.makeSafeDone);
+      setValue('gc-makesafe-notes', gcState.makeSafeNotes);
+      setValue('gc-makesafe-men', gcState.makeSafeMen);
+      setValue('gc-makesafe-hours', gcState.makeSafeHours);
+
+      return () => gcGoSec(d.sec || 0);
+    }
+  },
+
+  ri: {
+    label: 'Roof inspection report',
+    page: 'inspection',
+    sync: () => { riState.notes = document.getElementById('ri-notes')?.value || riState.notes; },
+    photos: () => (riState.tilePhoto ? 1 : 0) + mmAreas.filter(a => a.photo).length,
+    capture: () => ({
+      sec: riCurrentSec,
+      riState: { ...riState, tilePhoto: null },
+      riBlockCounter,
+      mud: {
+        outline: mmOutlinePoints,
+        areas: mmAreas.map(a => ({ ...a, photo: null })),
+        areaCounter: mmAreaCounter,
+        nextAreaNumber: mmNextAreaNumber,
+        stage: mmStage
+      }
+    }),
+    restore: (d) => {
+      resetInspectionForm();
+      riState = d.riState;
+      riBlockCounter = d.riBlockCounter || 0;
+
+      setRIRoofType(riState.roofType || '');
+      riSetTileProfile(riState.tileProfile || '');
+      setValue('ri-tile-profile-other', riState.tileProfileOther);
+      if (riState.roofCondition) setRICondition('roof', riState.roofCondition);
+      if (riState.gutterCondition) setRICondition('gutter', riState.gutterCondition);
+      if (riState.mode) setRIMode(riState.mode);
+      // setRIMode only renders when the list is empty, which it isn't after a
+      // restore — so draw the entered quantities back explicitly.
+      if (riState.mode === 'continuous') riRenderContinuous();
+      else if (riState.mode === 'blocks') riRenderBlocks();
+      setValue('ri-notes', riState.notes);
+
+      // Mud map: outline and pins are plain coordinates, so they come back —
+      // only the per-area photos are dropped.
+      mmOutlinePoints = d.mud?.outline || [];
+      mmAreas = d.mud?.areas || [];
+      mmAreaCounter = d.mud?.areaCounter || 0;
+      mmNextAreaNumber = d.mud?.nextAreaNumber || 1;
+      mmStage = d.mud?.stage || 'draw';
+
+      setRIUrgency(!!riState.urgent);
+      return () => riGoSec(d.sec || 1);
+    }
+  },
+
+  gr: {
+    label: 'Gutter clean work order',
+    page: 'gutterreport',
+    sync: () => {
+      collectGRRepairItems();
+      grState.repairsNotes = document.getElementById('gr-repairs-notes')?.value || grState.repairsNotes;
+      grState.men = document.getElementById('gr-men')?.value || grState.men;
+      grState.hours = document.getElementById('gr-hours')?.value || grState.hours;
+      grState.makeSafeNotes = document.getElementById('gr-makesafe-notes')?.value.trim() || grState.makeSafeNotes;
+    },
+    photos: () => 0,
+    // The "not urgent within…" timeframe is read straight off the DOM when the
+    // report is generated rather than kept on grState, so it's captured here.
+    capture: () => ({
+      sec: grCurrentSec, grState,
+      timeframe: document.getElementById('gr-timeframe')?.value || ''
+    }),
+    restore: (d) => {
+      resetGutterReportForm();
+      grState = d.grState;
+
+      setGRType(grState.type || '');
+      setGRAccess(grState.access || '');
+      if (grState.roofCondition) setGRCondition('roof', grState.roofCondition);
+      if (grState.gutterCondition) setGRCondition('gutter', grState.gutterCondition);
+      setGRRepairsNeeded(!!grState.repairsNeeded);
+      setGRMakeSafe(!!grState.makeSafe);
+      setValue('gr-makesafe-notes', grState.makeSafeNotes);
+      setValue('gr-repairs-notes', grState.repairsNotes);
+      grRepairItemCount = restoreRepairItemRows('gr-repairs-items-wrap', grState.repairItems, 'gr');
+      setGRUrgency(!!grState.urgent);
+      setValue('gr-timeframe', d.timeframe);
+      setValue('gr-men', grState.men);
+      setValue('gr-hours', grState.hours);
+
+      return () => grGoSec(d.sec || 0);
+    }
+  }
+};
+
+/**
+ * A snapshot of the active flow, stored alongside a generated report so it can
+ * be reopened for editing later. Same shape and same restore path as a draft.
+ */
+function captureActiveFlow() {
+  const flow = DRAFT_FLOWS[activeDraftFlow];
+  if (!flow) return null;
+  try {
+    flow.sync();
+    return { flow: activeDraftFlow, photosDropped: flow.photos(), data: flow.capture() };
+  } catch (e) {
+    console.warn('Could not snapshot for reopen:', e);
+    return null;
+  }
+}
+
+function saveDraft() {
+  if (restoringDraft || !activeDraftFlow) return;
+  const flow = DRAFT_FLOWS[activeDraftFlow];
+  if (!flow) return;
+  try {
+    flow.sync();
+    const payload = {
+      flow: activeDraftFlow,
+      label: flow.label,
+      savedAt: Date.now(),
+      photosDropped: flow.photos(),
+      data: flow.capture()
+    };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+  } catch (e) {
+    // A full quota shouldn't take the form down — the roofer keeps working,
+    // they just don't get a resume point.
+    console.warn('Could not save draft:', e);
+  }
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    return (d && DRAFT_FLOWS[d.flow]) ? d : null;
+  } catch (e) { return null; }
+}
+
+function clearDraft() {
+  localStorage.removeItem(DRAFT_KEY);
+  renderResumeCard();
+}
+
+function resumeDraft() {
+  const draft = loadDraft();
+  if (!draft) { renderResumeCard(); return; }
+  const flow = DRAFT_FLOWS[draft.flow];
+  restoringDraft = true;
+  let navigate;
+  try {
+    navigate = flow.restore(draft.data);
+  } catch (e) {
+    console.warn('Could not restore draft:', e);
+    restoringDraft = false;
+    toast('That draft could not be reopened');
+    clearDraft();
+    return;
+  }
+  activeDraftFlow = draft.flow;
+  showPage(flow.page);
+  restoringDraft = false;
+  // Navigating after the flag clears means the landed-on step is saved afresh.
+  if (navigate) navigate();
+  if (draft.photosDropped > 0) {
+    toast(`Resumed — ${draft.photosDropped} photo${draft.photosDropped > 1 ? 's' : ''} need retaking`);
+  } else {
+    toast('Resumed where you left off');
+  }
+}
+
+function discardDraft() {
+  if (!confirm('Discard the unfinished report? This cannot be undone.')) return;
+  clearDraft();
+  toast('Draft discarded');
+}
+
+function renderResumeCard() {
+  const card = document.getElementById('resume-draft-card');
+  if (!card) return;
+  const draft = loadDraft();
+  if (!draft) { card.classList.add('hidden'); card.innerHTML = ''; return; }
+
+  const when = new Date(draft.savedAt);
+  const today = new Date().toDateString() === when.toDateString();
+  const stamp = today
+    ? when.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })
+    : when.toLocaleDateString('en-AU');
+  const photoNote = draft.photosDropped > 0
+    ? `<div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px;">${draft.photosDropped} photo${draft.photosDropped > 1 ? 's' : ''} will need retaking — photos aren't kept in a draft.</div>`
+    : '';
+
+  card.classList.remove('hidden');
+  card.innerHTML = `
+    <div class="card" style="border-left:4px solid var(--color-green);margin-bottom:12px;">
+      <div class="card-title" style="margin-top:0;"><span>↩️</span> Unfinished ${draft.label.toLowerCase()}</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.5;">Last saved ${today ? 'at' : 'on'} ${stamp}. Pick up where you left off.</div>
+      ${photoNote}
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="resumeDraft()">↩️ Resume</button>
+        <button class="btn btn-secondary" onclick="discardDraft()">Discard</button>
+      </div>
+    </div>`;
+}
+
+// A draft is only worth keeping until the report it belongs to is generated.
+// Every generator ends by writing a saved report, so that's the point to clear.
+function finishDraft() {
+  activeDraftFlow = null;
+  clearDraft();
+}
+
+// ==================== NUMBER ENTRY ====================
+// Quantity entry was the single slowest interaction in the app: the +/- steppers
+// move one at a time, so "12 broken tiles" was twelve taps, and tapping the
+// number box put the caret *after* the existing 0 — so you got "012" unless you
+// cleared it first, which is why nobody used it.
+//
+// Both fixes are delegated off document rather than written into the ~7 places
+// that render a stepper, so any stepper added later gets them for free.
+
+// Tapping any number field selects its contents, so typing replaces rather than
+// appends. These are all short numeric fields (quantities, rates, prices) where
+// "type the new value" is what you always want.
+document.addEventListener('focusin', (e) => {
+  const el = e.target;
+  if (el && el.tagName === 'INPUT' && el.type === 'number') {
+    // Deferred: iOS Safari places the caret after focus, undoing an inline select().
+    setTimeout(() => { try { el.select(); } catch (err) {} }, 0);
+  }
+});
+
+// Press and hold a +/- button to repeat, accelerating the longer it's held.
+// Implemented by re-firing the button's own click, so it works for every
+// stepper (items, custom items, downpipe counts, downpipe lengths, bends)
+// without knowing which handler each one is wired to.
+let stepperHoldTimer = null;
+let stepperHoldInterval = null;
+
+function stopStepperHold() {
+  clearTimeout(stepperHoldTimer);
+  clearInterval(stepperHoldInterval);
+  stepperHoldTimer = null;
+  stepperHoldInterval = null;
+}
+
+document.addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest?.('.ri-stepper-btn');
+  if (!btn) return;
+  stopStepperHold();
+  // Hold past 400ms to start repeating; speed up once it's clearly deliberate.
+  stepperHoldTimer = setTimeout(() => {
+    let ticks = 0;
+    stepperHoldInterval = setInterval(() => {
+      if (!btn.isConnected) { stopStepperHold(); return; }
+      btn.click();
+      // After ~1s of repeating, switch to a faster cadence for big numbers.
+      if (++ticks === 8) {
+        clearInterval(stepperHoldInterval);
+        stepperHoldInterval = setInterval(() => {
+          if (!btn.isConnected) { stopStepperHold(); return; }
+          btn.click();
+        }, 45);
+      }
+    }, 110);
+  }, 400);
+});
+
+['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(evt =>
+  document.addEventListener(evt, stopStepperHold, true)
+);
 
 // ==================== INIT ====================
 // ==================== VOICE DICTATION ====================
@@ -6288,40 +7261,11 @@ function setGRUrgency(val) {
 
 function addGRRepairItem() {
   grRepairItemCount++;
-  const id = 'gr' + grRepairItemCount;
-  const div = document.createElement('div');
-  div.className = 'quote-item'; div.id = 'qi-' + id;
-  div.innerHTML = `
-    <div class="quote-item-header">
-      <span class="quote-item-num">Item ${grRepairItemCount}</span>
-      <button class="remove-btn" onclick="removeQI('${id}')">✕ Remove</button>
-    </div>
-    <label>Repair item</label>
-    <select id="qi-type-${id}" onchange="checkManual('${id}')">
-      ${getQuoteOptions().map(o=>`<option>${o}</option>`).join('')}
-    </select>
-    <div id="qi-manual-wrap-${id}" class="hidden" style="margin-top:8px;">
-      <label>Describe repair</label>
-      <input type="text" id="qi-manual-${id}" placeholder="e.g. Supply and install stop end to nominated gutter"/>
-    </div>
-    <div class="row2" style="margin-top:10px;">
-      <div><label>Quantity</label><input type="number" id="qi-qty-${id}" value="1" min="1"/></div>
-      <div><label>Unit</label><select id="qi-unit-${id}">${getUnitOptions().map(o=>`<option>${o}</option>`).join('')}</select></div>
-    </div>`;
-  document.getElementById('gr-repairs-items-wrap').appendChild(div);
+  appendRepairItemRow('gr-repairs-items-wrap', 'gr' + grRepairItemCount, grRepairItemCount);
 }
 
 function collectGRRepairItems() {
-  grState.repairItems = [];
-  document.querySelectorAll('#gr-repairs-items-wrap .quote-item').forEach(el => {
-    const id = el.id.replace('qi-','');
-    const type = document.getElementById('qi-type-'+id)?.value || '';
-    const manual = document.getElementById('qi-manual-'+id)?.value || '';
-    const qty = parseFloat(document.getElementById('qi-qty-'+id)?.value || '1');
-    const unit = document.getElementById('qi-unit-'+id)?.value || 'Each';
-    const resolvedType = type === 'Other (manual entry)' ? manual : type;
-    grState.repairItems.push({ type: resolvedType, rawType: type, qty, unit });
-  });
+  grState.repairItems = collectRepairItemRows('gr-repairs-items-wrap');
 }
 
 function grGoSec(n) {
@@ -6349,6 +7293,8 @@ function grGoSec(n) {
   }
   grCurrentSec = n;
   window.scrollTo(0,0);
+  saveDraft();
+  markStep('gutter work order', n);
 }
 
 /**
@@ -6462,6 +7408,7 @@ function generateGutterReportOnly() {
     adminPanel.classList.add('hidden');
   }
 
+  finishDraft();
   showPage('gutterreport-output');
   toast('Report generated!');
 }
@@ -6476,7 +7423,8 @@ function saveGutterReportOnly() {
     report: report,
     quote: report,
     adminBreakdown: document.getElementById('gr-admin-content')?.textContent || '',
-    type: 'gutterreport'
+    type: 'gutterreport',
+    resume: captureActiveFlow()
   };
   savedReports.unshift(r);
   if(savedReports.length > 50) savedReports = savedReports.slice(0, 50);
@@ -6503,7 +7451,11 @@ function handOffToRoofInspection() {
   setRICondition('roof', grState.roofCondition);
   setRICondition('gutter', grState.gutterCondition);
 
+  // The job continues as a roof inspection, so that's what a draft should now
+  // capture — otherwise the handed-off work wouldn't be covered by autosave.
+  activeDraftFlow = 'ri';
   showPage('inspection');
+  saveDraft();
 }
 
 function resetGutterReportForm() {
@@ -7005,6 +7957,12 @@ function appInit() {
   showPage('home');
   scanAndEnableDictation(document);
   startDictationObserver();
+
+  // Step changes are the main autosave point, but a form can sit open on one
+  // step for a long time. iOS can evict a backgrounded PWA without firing
+  // anything further, so snapshot on the way out too.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
+  window.addEventListener('pagehide', saveDraft);
 }
 
 if(document.readyState === 'loading') {
