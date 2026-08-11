@@ -2042,6 +2042,25 @@ select option{background:#fff;color:var(--color-text-primary);}
     <div class="section-sub">Manage items and material pricing for the Roof Inspection section</div>
   </div>
 
+  <!-- Default downpipe size -->
+  <div class="admin-section">
+    <div class="admin-section-header">
+      <div>
+        <div class="admin-section-title">🚰 Default downpipe size</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;">Pre-fills the size on every new downpipe row, so it only needs changing when it's not the usual one. Leave blank to keep asking each time.</div>
+      </div>
+    </div>
+    <div style="padding:12px 14px;">
+      <select id="default-downpipe-size" onchange="saveDefaultDownpipeSize(this.value)">
+        <option value="">No default — ask each time</option>
+        <option>100/75</option>
+        <option>100/50</option>
+        <option>90mm Round PVC</option>
+        <option>100mm Round PVC</option>
+      </select>
+    </div>
+  </div>
+
   <!-- Tile Items -->
   <div class="admin-section">
     <div class="admin-section-header">
@@ -5074,6 +5093,7 @@ function riAdminDeleteCustom(kind, idx) {
 function riRenderAdminPage() {
   riRenderAdminSection('tile');
   riRenderAdminSection('metal');
+  initDefaultDownpipeSizeAdmin();
 }
 
 // Allow Enter key to add for RI admin inputs
@@ -5262,7 +5282,9 @@ function riDownpipePromptsHTML(item, scopeId, data) {
   if(numDownpipes > 0 && sameSize === false) {
     if(!dp.pipes) dp.pipes = [];
     for(let i = 0; i < numDownpipes; i++) {
-      if(!dp.pipes[i]) dp.pipes[i] = {};
+      // A new per-pipe row starts on the office's default size rather than
+      // "Select size..." — one less decision per downpipe.
+      if(!dp.pipes[i]) dp.pipes[i] = { size: getDefaultDownpipeSize() };
       html += riDownpipeSizeRowHTML(item, scopeId, 'pipe' + i, dp.pipes[i], i + 1);
     }
   }
@@ -5384,16 +5406,45 @@ function riSetColour(scopeId, itemId, key, val) {
   scope.items[itemId].colours[key] = val;
 }
 
+/**
+ * The downpipe size the office sees most often, set once in Admin and used to
+ * pre-fill each new downpipe row. Left blank by default — the app shouldn't
+ * guess a size that ends up in a quote.
+ */
+function getDefaultDownpipeSize() {
+  const stored = localStorage.getItem('jsj_default_downpipe_size') || '';
+  return RI_DOWNPIPE_SIZES.includes(stored) ? stored : '';
+}
+function saveDefaultDownpipeSize(val) {
+  if (val) localStorage.setItem('jsj_default_downpipe_size', val);
+  else localStorage.removeItem('jsj_default_downpipe_size');
+  toast(val ? `Default downpipe size: ${val}` : 'Default downpipe size cleared');
+}
+function initDefaultDownpipeSizeAdmin() {
+  const sel = document.getElementById('default-downpipe-size');
+  if (sel) sel.value = getDefaultDownpipeSize();
+}
+
 function riSetDownpipeField(scopeId, itemId, field, val) {
   const scope = riGetScopeData(scopeId);
   if(!scope) return;
   if(!scope.items[itemId]) scope.items[itemId] = { qty: 0, colours: {} };
   if(!scope.items[itemId].downpipe) scope.items[itemId].downpipe = {};
+  const dp = scope.items[itemId].downpipe;
 
   if(field === 'numDownpipes') {
-    scope.items[itemId].downpipe[field] = Math.max(0, parseInt(val) || 0);
+    const before = dp.numDownpipes || 0;
+    dp[field] = Math.max(0, parseInt(val) || 0);
+    // Entering a count used to leave "are they all the same size?" unanswered,
+    // forcing a decision on every downpipe. Same-size is the common case, so
+    // assert it and let the roofer correct it — the No button is right there.
+    if (before === 0 && dp[field] > 0 && dp.sameSize === undefined) {
+      dp.sameSize = true;
+      if (!dp.shared) dp.shared = {};
+      if (!dp.shared.size) dp.shared.size = getDefaultDownpipeSize();
+    }
   } else {
-    scope.items[itemId].downpipe[field] = val;
+    dp[field] = val;
   }
 
   // Count, same/different toggle, and nozzles all change which fields are visible — re-render
@@ -5595,7 +5646,17 @@ function riRenameBlock(id, name) {
 
 function riRenderBlocks() {
   const container = document.getElementById('ri-blocks-container');
-  container.innerHTML = riState.blocks.map(block => `
+  container.innerHTML = riState.blocks.map((block, i) => {
+    // Strata roofs repeat: block 2 is usually block 1 with a few numbers
+    // changed. Offer to copy the previous block so it's an edit, not a
+    // re-entry of all 27 items. Only shown where there's something to copy.
+    const prev = i > 0 ? riState.blocks[i - 1] : null;
+    const prevHasEntries = prev && (Object.values(prev.items || {}).some(it => (it.qty || 0) > 0)
+                                    || (prev.customItems || []).length > 0);
+    const copyBtn = prevHasEntries
+      ? `<button class="btn btn-secondary btn-sm" style="margin-bottom:10px;" onclick="riCopyPreviousBlock('${block.id}')">⧉ Same as ${prev.name || 'previous block'}</button>`
+      : '';
+    return `
     <div class="ri-block-card" id="ri-block-${block.id}">
       <div class="ri-block-header">
         <div class="ri-block-title-row">
@@ -5604,11 +5665,37 @@ function riRenderBlocks() {
         </div>
         <button class="ri-block-remove" onclick="riRemoveBlock('${block.id}')">✕ Remove</button>
       </div>
+      ${copyBtn}
       ${riSearchBarHTML(block.id)}
       <div id="ri-item-list-${block.id}">${riRenderItemList(block.id)}</div>
       ${riCustomItemsHTML(block.id)}
     </div>
-  `).join('');
+  `;
+  }).join('');
+}
+
+/**
+ * Copies the preceding block's quantities, colours and custom items into this
+ * one, so the roofer edits the differences instead of entering everything
+ * again. Deep-cloned — the two blocks must stay independent afterwards.
+ *
+ * Asks first when the target already has entries, since this overwrites them.
+ */
+function riCopyPreviousBlock(blockId) {
+  const idx = riState.blocks.findIndex(b => b.id === blockId);
+  if (idx < 1) return;
+  const target = riState.blocks[idx];
+  const source = riState.blocks[idx - 1];
+
+  const targetHasEntries = Object.values(target.items || {}).some(it => (it.qty || 0) > 0)
+                        || (target.customItems || []).length > 0;
+  if (targetHasEntries && !confirm(`Replace everything entered for ${target.name || 'this block'} with a copy of ${source.name || 'the previous block'}?`)) return;
+
+  target.items = JSON.parse(JSON.stringify(source.items || {}));
+  target.customItems = JSON.parse(JSON.stringify(source.customItems || []));
+  riRenderBlocks();
+  saveDraft();
+  toast(`Copied from ${source.name || 'previous block'}`);
 }
 
 function riRenderContinuous() {
