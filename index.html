@@ -133,6 +133,13 @@ select option{background:#fff;color:var(--color-text-primary);}
 .btn-sm{padding:8px 16px;font-size:14px;width:auto;min-height:36px;}
 .btn-group{display:flex;gap:8px;margin-top:12px;}
 
+/* ── QUOTE SUGGESTION CHIPS ── */
+.suggest-chip{display:inline-flex;align-items:stretch;border:1.5px solid var(--color-green);border-radius:var(--radius-full);overflow:hidden;background:var(--color-success-bg);}
+.suggest-chip-add{background:none;border:none;font-family:inherit;font-size:13px;font-weight:600;color:#3a6b00;padding:9px 12px;cursor:pointer;min-height:40px;text-align:left;}
+.suggest-chip-add:active{background:rgba(162,195,84,.25);}
+.suggest-chip-x{background:none;border:none;border-left:1px solid rgba(162,195,84,.5);font-family:inherit;font-size:12px;color:var(--color-text-secondary);padding:0 10px;cursor:pointer;min-height:40px;}
+.suggest-chip-x:active{background:rgba(162,195,84,.25);}
+
 /* Compact filter above a repair picker — deliberately lighter than a real
    field so it reads as a way into the list, not another thing to fill in. */
 .repair-filter{
@@ -800,6 +807,8 @@ select option{background:#fff;color:var(--color-text-primary);}
         </div>
       </div>
 
+      <!-- Suggestions derived from the observations ticked on step 4. -->
+      <div id="quote-suggestions" class="hidden"></div>
       <div id="quote-items-wrap"></div>
       <button class="add-btn" onclick="addQuoteItem()">+ Add repair item</button>
       <div class="card" style="margin-top:14px;">
@@ -3123,6 +3132,9 @@ function resetFormForNextLeak() {
   };
   quoteCount = 0;
   unrelatedQuoteCount = 0;
+  // Observations are per-leak, so what was waved away on the last one
+  // shouldn't stay hidden on this one.
+  dismissedSuggestions = new Set();
 
   // Reset form UI fields (only the ones that change between leaks)
   document.querySelectorAll('.check-item').forEach(el => el.classList.remove('checked'));
@@ -3188,7 +3200,7 @@ function goSec(n) {
     const unitInput = document.getElementById('leak-unit-number');
     if(unitInput) unitInput.value = state.unitNumber || '';
   }
-  if(n === 6) updateMultiLeakBanner();
+  if(n === 6) { updateMultiLeakBanner(); renderQuoteSuggestions(); }
   // Show multi-leak banner once they pass step 0 in multiple mode
   if(n >= 1 && (leakMode === 'multiple' || leakMode === 'multiple-units')) updateMultiLeakBanner();
   window.scrollTo(0,0);
@@ -3640,9 +3652,110 @@ function checkManual(id) {
   if (!manualWrap || !sel) return;
   manualWrap.classList.toggle('hidden', sel.value !== MANUAL_REPAIR_LABEL);
 }
-function removeQI(id) { const el=document.getElementById('qi-'+id); if(el) el.remove(); }
+function removeQI(id) {
+  const el = document.getElementById('qi-' + id);
+  if (!el) return;
+  const wasLeakQuoteRow = el.parentElement?.id === 'quote-items-wrap';
+  el.remove();
+  // Removing a row makes its repair suggestable again.
+  if (wasLeakQuoteRow) renderQuoteSuggestions();
+}
 function collectQuoteItems() {
   state.quoteItems = collectRepairItemRows('quote-items-wrap');
+}
+
+// ==================== QUOTE SUGGESTIONS FROM OBSERVATIONS ====================
+/**
+ * Ticking "Broken roof tile" on the observations step and then hunting the
+ * repair picker for "Replace broken tiles" is the same fact entered twice —
+ * five to seven interactions to restate something the app already knows.
+ *
+ * This maps each observation to the repair usually quoted for it, and offers
+ * it as a one-tap suggestion on the quote step.
+ *
+ * Deliberately partial. Observations with no single obvious repair
+ * ("Gutter overflow", "Skylight issue", "Roof penetration issue"), ones whose
+ * fix is a clean rather than a repair ("Blocked gutter", "Blocked downpipe")
+ * and "No obvious leak found" are left unmapped. A suggestion that's wrong
+ * costs more than one that's missing — the roofer still has the full picker.
+ */
+const OBSERVATION_REPAIRS = {
+  'Broken roof tile': 'Replace broken tiles',
+  'Cracked roof tile': 'Replace broken tiles',
+  'Dislodged roof tile': 'Replace broken tiles',
+  'Deteriorated ridge capping': 'Re-bed and repoint ridge caps',
+  'Cracked pointing': 'Repoint ridge caps',
+  'Failed flashing': 'Upgrade flashing',
+  'Deteriorated lead flashing': 'Supply & install Aquaflash soaker under existing lead',
+  'Dektite failure': 'Replace Dektite',
+  'Valley blocked with debris': 'Clear valley debris',
+  'Valley iron issue': 'Replace valley iron',
+  'Poor roof design': 'Full roof inspection required',
+  'Rusted roof sheet': 'Replace roof sheet',
+  'Loose screw fixings': 'Loose or missing screw fixings',
+  'Failed sealant': 'Failed sealant at roof penetration'
+};
+
+// Suggestions waved away this session, so they don't keep coming back when the
+// roofer steps forward and back through the wizard.
+let dismissedSuggestions = new Set();
+
+function quoteSuggestionsFor(observations) {
+  const available = getQuoteOptions();
+  const already = new Set(collectRepairItemRows('quote-items-wrap').map(i => i.rawType));
+  const out = [];
+  (observations || []).forEach(obs => {
+    const repair = OBSERVATION_REPAIRS[obs];
+    if (!repair) return;
+    if (!available.includes(repair)) return;      // deleted in Admin
+    if (already.has(repair) || dismissedSuggestions.has(repair)) return;
+    if (!out.includes(repair)) out.push(repair);  // several observations, one repair
+  });
+  return out;
+}
+
+function renderQuoteSuggestions() {
+  const wrap = document.getElementById('quote-suggestions');
+  if (!wrap) return;
+  const suggestions = quoteSuggestionsFor(state.observations);
+  if (!suggestions.length) { wrap.classList.add('hidden'); wrap.innerHTML = ''; return; }
+
+  wrap.classList.remove('hidden');
+  wrap.innerHTML = `
+    <div class="card" style="border-left:4px solid var(--color-green);">
+      <div class="card-title" style="margin-top:0;"><span>💡</span> From what you noted on the roof</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:10px;line-height:1.5;">Tap to add as a repair item — you still set the quantity.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${suggestions.map(r => `
+          <span class="suggest-chip">
+            <button type="button" class="suggest-chip-add" onclick="acceptQuoteSuggestion(${JSON.stringify(r).replace(/"/g, '&quot;')})">+ ${r}</button>
+            <button type="button" class="suggest-chip-x" title="Not needed" onclick="dismissQuoteSuggestion(${JSON.stringify(r).replace(/"/g, '&quot;')})">✕</button>
+          </span>`).join('')}
+      </div>
+    </div>`;
+}
+
+/**
+ * Adds a suggested repair as a real row, with the item pre-picked. The
+ * quantity is deliberately left for the roofer to set — a suggestion becomes a
+ * priced line only once they've confirmed it, so nothing gets quoted that
+ * wasn't consciously chosen.
+ */
+function acceptQuoteSuggestion(repair) {
+  quoteCount++;
+  const id = String(quoteCount);
+  appendRepairItemRow('quote-items-wrap', id, quoteCount);
+  const sel = document.getElementById('qi-type-' + id);
+  if (sel) { sel.value = repair; checkManual(id); }
+  renderQuoteSuggestions();
+  saveDraft();
+  const qty = document.getElementById('qi-qty-' + id);
+  if (qty) { qty.focus(); }
+}
+
+function dismissQuoteSuggestion(repair) {
+  dismissedSuggestions.add(repair);
+  renderQuoteSuggestions();
 }
 
 // ==================== LEAK QUOTE URGENCY ====================
@@ -3948,6 +4061,8 @@ function resetForm() {
   document.getElementById('difficult-reason-wrap').classList.add('hidden');
   document.getElementById('quote-items-wrap').innerHTML='';
   quoteCount=0; setYN('yes'); setQuoteYN('yes');
+  dismissedSuggestions = new Set();
+  document.getElementById('quote-suggestions')?.classList.add('hidden');
   setLeakUrgency(false);
 
   // Reset unrelated items section
