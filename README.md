@@ -6,13 +6,22 @@ works offline once installed.
 
 ## What's in this app
 
-- **Leak Report** — guided inspection report + repair quote builder
+- **Leak Report** — guided inspection report + repair quote builder. Captures
+  what the inspection was about (leak, mould, ventilation, storm damage,
+  general or other), internal photos of where the issue is showing inside,
+  roof type + tile profile (with a tile photo fallback if the profile isn't
+  recognised), and access & safety requirements for the return job (someone
+  home, balcony/man-hole access, EWP + where it parks with photos for strata,
+  safety railing)
 - **Gutter Clean / Roof Report Quote** — quoting tool for gutter cleans,
-  roof reports, or both combined
+  roof reports, or both combined. Quotes carry the tile profile (or tile
+  photo) plus access & safety requirements in their scheduling details, so
+  the office can see at a glance which jobs can be squeezed in and what to
+  arrange with strata
 - **Gutter Clean / Roof Report** — completion report for after the work is
   done
 - **Roof Inspection Report** — full inspection tool with separate Tile and
-  Metal (mud map) workflows
+  Metal (mud map) workflows; tile roofs also record the tile profile
 - **Admin** — passcode-protected (2265) hub for managing pricing, checklist
   items, and labour rates across every section
 
@@ -98,6 +107,32 @@ The "Polish with AI" button on report screens needs a small proxy server
 to work, since the app cannot safely hold an API key itself. See
 `ai-polish-proxy/README.md` for full setup instructions — this is optional
 and the button stays hidden until configured in Admin.
+
+## Photos
+
+Reports are plain text (pasted into ServiceM8 / email), so photos captured in
+the app — internal leak/mould photos, tile profile photos and EWP parking
+photos — can't travel inside the copied text. Instead the report text notes
+that photos are attached, and the photos themselves are shown on the output
+screen in a "Photos" strip so field staff can save/share them alongside the
+report. Photos are downscaled on capture and are deliberately **not** stored
+in saved reports (base64 images would exhaust localStorage long before the
+50-report cap).
+
+## Tests
+
+Automated integration tests live in `tests/` and run the real `index.html`
+in jsdom — they walk the wizards exactly like a user and assert on the
+generated report/quote text.
+
+```
+cd tests
+npm install
+npm test
+```
+
+Run them after any change to `index.html`. They are not part of the deployed
+site (the app itself remains a static, build-free page).
 
 ## Admin passcode
 

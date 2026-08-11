@@ -1,0 +1,12 @@
+{
+  "name": "jsj-quoting-app-tests",
+  "private": true,
+  "description": "Integration tests for the JSJ field app (index.html), run with the built-in Node test runner + jsdom",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "jsdom": "^30.0.1"
+  }
+}
