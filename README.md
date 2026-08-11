@@ -24,7 +24,36 @@ works offline once installed.
 - **Roof Inspection Report** — full inspection tool with separate Tile and
   Metal (mud map) workflows; tile roofs also record the tile profile
 - **Admin** — passcode-protected (2265) hub for managing pricing, checklist
-  items, and labour rates across every section
+  items, labour rates, the default downpipe size, and a read-out of how long
+  each form step is taking on this device
+
+## Filling forms in faster
+
+The app is thorough by design, which is what makes it slow to fill in. These
+features cut the cost of the interactions without removing any of the
+questions:
+
+- **Nothing is lost.** Every step change autosaves a draft (so does
+  backgrounding the app), and the home screen offers to resume it. Finished
+  reports can be reopened and corrected instead of redone from scratch. Photos
+  are the one exception — they're too big for localStorage, so a resumed form
+  says how many need retaking.
+- **Quantities.** Tapping a number field selects it, so typing replaces rather
+  than appends; the +/- buttons repeat when held.
+- **Next is always under the thumb** — step navigation is pinned to the bottom
+  of the screen.
+- **The ~50 repair items are grouped** by cluster and each row has a filter, so
+  you narrow the list before opening it.
+- **Observations suggest their repair.** Ticking "Broken roof tile" offers
+  "Replace broken tiles" as a one-tap chip on the quote step. Suggestions are
+  never added automatically — you confirm each one and set the quantity.
+- **"Same as previous block"** copies an inspection block's quantities so the
+  next one is an edit rather than a re-entry.
+- **Most-used checklist items** are pinned above each long list once they've
+  been used a few times. The full list keeps its original order underneath.
+
+`Admin → Time per step` shows medians for each step so the next round of this
+work can be driven by measurements rather than estimates.
 
 ## Deployment
 
@@ -157,16 +186,20 @@ npm test
 | `gutter-flows.test.mjs` | Scope text per screen type, the two-quote debris-filled path, the 35% poor-roof upsell, repairs found, make-safe works. |
 | `inspection-flows.test.mjs` | Continuous vs blocks mode, colour prompts, the downpipe sub-flow, urgent/preventative split, and the metal mud map. |
 | `jess-feedback.test.mjs` | Inspection type, internal photos, access & safety requirements, and tile profiles. |
+| `simplify.test.mjs` | Draft autosave/resume across all four flows, reopening a saved report, observation-driven quote suggestions, the grouped/filtered repair picker, copying an inspection block, downpipe defaults, most-used checklist pinning, and step timing. |
 
 Run them after any change to `index.html`. They are not part of the deployed
 site (the app itself remains a static, build-free page), and `tests/` is not
 uploaded to the host.
 
 **Keeping them honest.** The suite has been mutation-checked: breaking the
-markup divisor, the hours-to-days rounding, or the price-migration safety
-rule each makes tests fail. If you change pricing deliberately, expect
-`pricing.test.mjs` to fail and update the hand-computed figures there — that
-failure is the suite doing its job, not noise.
+markup divisor, the hours-to-days rounding, the price-migration safety rule,
+the checklist de-duplication, the deep copy behind "same as previous block",
+the photo stripping in draft snapshots, or the filter that keeps
+admin-deleted repairs out of suggestions each makes tests fail. If you change
+pricing deliberately, expect `pricing.test.mjs` to fail and update the
+hand-computed figures there — that failure is the suite doing its job, not
+noise.
 
 ## Admin passcode
 

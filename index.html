@@ -4055,7 +4055,7 @@ function generateReport() {
   // localStorage quota long before the 50-report cap is reached.
   const draftState = JSON.parse(JSON.stringify(state));
   draftState.internalPhotos = [];
-  const draft={id:Date.now(),date:new Date().toLocaleDateString('en-AU'),location:locStr0,status:'complete',report:reportOut.trim(),quote:quoteOut.trim(),adminBreakdown,state:draftState};
+  const draft={id:Date.now(),date:new Date().toLocaleDateString('en-AU'),location:locStr0,status:'complete',report:reportOut.trim(),quote:quoteOut.trim(),adminBreakdown,state:draftState,resume:captureActiveFlow()};
   savedReports.unshift(draft);
   if(savedReports.length>50) savedReports=savedReports.slice(0,50);
   localStorage.setItem('jsj_reports',JSON.stringify(savedReports));
@@ -4091,11 +4091,55 @@ function renderSaved() {
   list.innerHTML=savedReports.map((r,i)=>`
     <div class="report-card" onclick="loadReport(${i})">
       <div class="report-card-top">
-        <div class="report-card-title">Leak report — ${r.location||'Unknown location'}</div>
+        <div class="report-card-title">${SAVED_REPORT_TITLES[r.type] || 'Leak report'}${r.location ? ' — ' + r.location : ''}</div>
         <span class="badge badge-complete">${r.status}</span>
       </div>
       <div class="report-card-meta">${r.date} &nbsp;·&nbsp; <span style="color:var(--text3);">Tap to view</span></div>
+      ${r.resume ? `<button class="btn btn-secondary btn-sm" style="margin-top:10px;" onclick="event.stopPropagation();resumeSavedReport(${i})">✏️ Reopen &amp; edit</button>` : ''}
     </div>`).join('');
+}
+
+const SAVED_REPORT_TITLES = {
+  gutter: 'Gutter clean / roof report quote',
+  inspection: 'Roof inspection report',
+  gutterreport: 'Gutter clean work order'
+};
+
+/**
+ * Reopens a finished report back into its form.
+ *
+ * One wrong tick used to mean redoing the whole thing, because a saved report
+ * was text you could only read. Every report now carries the same snapshot the
+ * autosave uses, so it can go back on screen through exactly the same restore
+ * path — there's no second way of rebuilding a form to keep in sync.
+ *
+ * Regenerating afterwards saves a new report rather than overwriting; the list
+ * is newest-first, so the corrected one sits on top.
+ */
+function resumeSavedReport(i) {
+  const r = savedReports[i];
+  if (!r || !r.resume) return;
+  const flow = DRAFT_FLOWS[r.resume.flow];
+  if (!flow) { toast('That report cannot be reopened'); return; }
+
+  const existing = loadDraft();
+  if (existing && !confirm(`You have an unfinished ${existing.label.toLowerCase()}. Reopening this report will discard it.\n\nReopen anyway?`)) return;
+
+  restoringDraft = true;
+  let navigate;
+  try {
+    navigate = flow.restore(r.resume.data);
+  } catch (e) {
+    console.warn('Could not reopen report:', e);
+    restoringDraft = false;
+    toast('That report cannot be reopened');
+    return;
+  }
+  activeDraftFlow = r.resume.flow;
+  showPage(flow.page);
+  restoringDraft = false;
+  if (navigate) navigate();
+  toast(r.resume.photosDropped ? 'Reopened — photos need retaking' : 'Reopened for editing');
 }
 function loadReport(i) {
   const r=savedReports[i];
@@ -5009,7 +5053,8 @@ function saveGutterReport() {
     report: quote + (quote2 ? '\n\n─────\n\n' + quote2 : ''),
     quote: quote,
     adminBreakdown: document.getElementById('gutter-admin-content')?.textContent || '',
-    type: 'gutter'
+    type: 'gutter',
+    resume: captureActiveFlow()
   };
   savedReports.unshift(r);
   if(savedReports.length > 50) savedReports = savedReports.slice(0, 50);
@@ -6354,7 +6399,8 @@ function saveInspectionReport() {
     report: report,
     quote: report,
     adminBreakdown: '',
-    type: 'inspection'
+    type: 'inspection',
+    resume: captureActiveFlow()
   };
   savedReports.unshift(r);
   if(savedReports.length > 50) savedReports = savedReports.slice(0, 50);
@@ -6609,7 +6655,13 @@ const DRAFT_FLOWS = {
                   (accessReqStore['leak']?.ewpPhotos.length || 0),
     capture: () => ({
       sec: currentSec,
-      state, leakMode, leakEntries, currentLeakNum,
+      // generateReport copies the captured photos onto state just before
+      // saving, so strip them here too — a snapshot must never be the thing
+      // that puts base64 images back into localStorage.
+      state: { ...state, internalPhotos: [] },
+      leakMode,
+      leakEntries: (leakEntries || []).map(l => ({ ...l, internalPhotos: [] })),
+      currentLeakNum,
       inspectionReason,
       reasonOther: document.getElementById('reason-other-input')?.value || '',
       leakRoofType, leakTileProfile,
@@ -6811,6 +6863,22 @@ const DRAFT_FLOWS = {
     }
   }
 };
+
+/**
+ * A snapshot of the active flow, stored alongside a generated report so it can
+ * be reopened for editing later. Same shape and same restore path as a draft.
+ */
+function captureActiveFlow() {
+  const flow = DRAFT_FLOWS[activeDraftFlow];
+  if (!flow) return null;
+  try {
+    flow.sync();
+    return { flow: activeDraftFlow, photosDropped: flow.photos(), data: flow.capture() };
+  } catch (e) {
+    console.warn('Could not snapshot for reopen:', e);
+    return null;
+  }
+}
 
 function saveDraft() {
   if (restoringDraft || !activeDraftFlow) return;
@@ -7355,7 +7423,8 @@ function saveGutterReportOnly() {
     report: report,
     quote: report,
     adminBreakdown: document.getElementById('gr-admin-content')?.textContent || '',
-    type: 'gutterreport'
+    type: 'gutterreport',
+    resume: captureActiveFlow()
   };
   savedReports.unshift(r);
   if(savedReports.length > 50) savedReports = savedReports.slice(0, 50);
