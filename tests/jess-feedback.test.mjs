@@ -161,13 +161,48 @@ test('leak flow: selecting a tile roof reveals the profile picker and profile la
   const wrap = window.document.getElementById('leak-tile-profile-wrap');
   assert.ok(wrap, 'missing #leak-tile-profile-wrap');
   assert.ok(!wrap.classList.contains('hidden'), 'tile profile picker should be visible for tile roofs');
-  window.setLeakTileProfile('Concrete — low profile');
+  window.setLeakTileProfile('Concrete — Elabana (rounded semi-pipe)');
   walkLeakWizardToQuote(window);
   window.generateReport();
   const { report, quote } = leakOutputs(window);
   assert.match(report, /Roof type: Tile/);
-  assert.match(report, /Tile profile: Concrete — low profile/);
-  assert.match(quote, /Tile profile: Concrete — low profile/);
+  assert.match(report, /Tile profile: Concrete — Elabana \(rounded semi-pipe\)/);
+  assert.match(quote, /Tile profile: Concrete — Elabana \(rounded semi-pipe\)/);
+});
+
+test('tile profile list carries the NSW profiles the office actually has to match', async () => {
+  const window = await loadApp();
+  // top-level `const` isn't a window property in a classic script — read the binding directly
+  const profiles = window.eval('TILE_PROFILES');
+  // Sydney strata staples — terracotta Marseille is the classic heritage tile,
+  // and the concrete Marseille copy is all over the older suburbs.
+  assert.ok(profiles.includes('Terracotta — Marseille (French pattern)'));
+  assert.ok(profiles.includes('Concrete — Marseille pattern (discontinued)'));
+  // Discontinued profiles that have to be sourced second-hand
+  for (const p of ['Concrete — Windsor (discontinued)', 'Concrete — Macquarie (Boral, discontinued)', 'Concrete — Bolero (discontinued)']) {
+    assert.ok(profiles.includes(p), `expected discontinued profile ${p}`);
+  }
+  // Current Monier/Bristile ranges
+  for (const p of ['Concrete — Elabana (rounded semi-pipe)', 'Concrete — Horizon', 'Concrete — Cambridge (flat)', 'Terracotta — Nouveau', 'Terracotta — Urban Shingle']) {
+    assert.ok(profiles.includes(p), `expected current profile ${p}`);
+  }
+  // The two behavioural options must keep their exact wording — the report
+  // formatter keys off these strings.
+  assert.ok(profiles.includes('Not sure — photo taken'));
+  assert.ok(profiles.includes('Other'));
+  // The original generic placeholder names must be gone
+  for (const old of ['Concrete — low profile', 'Concrete — high profile / A-line', 'Concrete — flat / shingle', 'Terracotta — French', 'Terracotta — Spanish']) {
+    assert.ok(!profiles.includes(old), `generic placeholder "${old}" should be replaced by a real NSW profile name`);
+  }
+});
+
+test('tile profile dropdown is grouped by material', async () => {
+  const window = await loadApp();
+  const sel = window.document.getElementById('leak-tile-profile');
+  const groups = [...sel.querySelectorAll('optgroup')].map(g => g.label);
+  assert.deepEqual(groups, ['Terracotta', 'Concrete', 'Other']);
+  // Every profile is reachable from the dropdown
+  assert.equal(sel.querySelectorAll('option').length, window.eval('TILE_PROFILES').length + 1); // +1 for the placeholder
 });
 
 test('leak flow: unknown tile profile can be covered by a photo instead', async () => {
@@ -204,7 +239,7 @@ test('gutter clean quote includes tile profile, access requirements and railing 
   const wrap = window.document.getElementById('gc-tile-profile-wrap');
   assert.ok(wrap, 'missing #gc-tile-profile-wrap');
   assert.ok(!wrap.classList.contains('hidden'), 'tile profile picker should show for Tile roofs');
-  window.gcSetTileProfile('Terracotta — French');
+  window.gcSetTileProfile('Terracotta — Marseille (French pattern)');
   window.toggleAccessReq('gc', 'home', true);
   window.toggleAccessReq('gc', 'railing', true);
   window.setGCAccess('Double storey');
@@ -212,7 +247,7 @@ test('gutter clean quote includes tile profile, access requirements and railing 
   window.gcGoSec(4);
   window.generateGutterQuote();
   const quote = window.document.getElementById('gutter-output').value;
-  assert.match(quote, /Tile profile: Terracotta — French/);
+  assert.match(quote, /Tile profile: Terracotta — Marseille \(French pattern\)/);
   assert.match(quote, /Access requirements: .*Someone needs to be home/);
   assert.match(quote, /Safety railing: Required/);
   assert.match(quote, /- .*safety railing.*WHS/i);
@@ -225,14 +260,14 @@ test('roof report quote includes tile profile and EWP parking details', async ()
   const wrap = window.document.getElementById('gc-rr-tile-profile-wrap');
   assert.ok(wrap, 'missing #gc-rr-tile-profile-wrap');
   assert.ok(!wrap.classList.contains('hidden'));
-  window.gcSetTileProfile('Concrete — high profile / A-line');
+  window.gcSetTileProfile('Concrete — Macquarie (Boral, discontinued)');
   window.toggleAccessReq('gc-rr', 'ewp', true);
   window.setEwpLocation('gc-rr', 'visitor bay 2');
   window.setGCRRAccess('Double storey');
   window.gcGoSec('r2');
   window.generateRoofReportQuote();
   const quote = window.document.getElementById('gutter-output').value;
-  assert.match(quote, /Tile profile: Concrete — high profile \/ A-line/);
+  assert.match(quote, /Tile profile: Concrete — Macquarie \(Boral, discontinued\)/);
   assert.match(quote, /EWP required/);
   assert.match(quote, /EWP parking: visitor bay 2/);
   assert.match(quote, /Safety railing: Not required/);
@@ -245,7 +280,7 @@ test('roof inspection report includes the tile profile for tile roofs', async ()
   const wrap = window.document.getElementById('ri-tile-profile-wrap');
   assert.ok(wrap, 'missing #ri-tile-profile-wrap');
   assert.ok(!wrap.classList.contains('hidden'));
-  window.riSetTileProfile('Terracotta — Marseille / double roll');
+  window.riSetTileProfile('Terracotta — Swiss / flat shingle');
   window.riGoSec(2);
   window.setRICondition('roof', 'average');
   window.setRICondition('gutter', 'satisfactory');
@@ -255,7 +290,7 @@ test('roof inspection report includes the tile profile for tile roofs', async ()
   window.generateInspectionReport();
   const report = window.document.getElementById('inspection-output').value;
   assert.match(report, /Roof type: Tile/);
-  assert.match(report, /Tile profile: Terracotta — Marseille \/ double roll/);
+  assert.match(report, /Tile profile: Terracotta — Swiss \/ flat shingle/);
 });
 
 // ─────────────────────────────────────────────────────────────────

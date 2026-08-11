@@ -699,7 +699,7 @@ select option{background:#fff;color:var(--color-text-primary);}
           <label>Describe the profile</label>
           <input type="text" id="leak-tile-profile-other" placeholder="e.g. Monier Elabana"/>
         </div>
-        <div style="font-size:12px;color:var(--color-text-secondary);margin:8px 0 6px;line-height:1.5;">Not sure of the profile? A clear photo of a single tile is fine — the office will identify it.</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin:8px 0 6px;line-height:1.5;">Not sure of the profile? Lift a tile — the maker&#39;s name (Wunderlich, Monier, Boral, Bristile) is usually stamped underneath. A clear photo of a single tile is fine either way — the office will identify it.</div>
         <input type="file" id="leak-tile-photo-input" accept="image/*" capture="environment" style="display:none;" onchange="leakTilePhotoInputChanged(this)"/>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('leak-tile-photo-input').click()">📷 Take / Choose Tile Photo</button>
         <img id="leak-tile-photo-preview" class="hidden" style="width:100%;max-width:220px;display:block;border-radius:var(--radius-md);margin-top:8px;border:1px solid var(--color-border-light);"/>
@@ -1147,7 +1147,7 @@ select option{background:#fff;color:var(--color-text-primary);}
           <label>Describe the profile</label>
           <input type="text" id="gc-rr-tile-profile-other" placeholder="e.g. Monier Elabana" oninput="gcSetTileProfileOther(this.value)"/>
         </div>
-        <div style="font-size:12px;color:var(--color-text-secondary);margin:8px 0 6px;line-height:1.5;">Not sure of the profile? A clear photo of a single tile is fine — the office will identify it.</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin:8px 0 6px;line-height:1.5;">Not sure of the profile? Lift a tile — the maker&#39;s name (Wunderlich, Monier, Boral, Bristile) is usually stamped underneath. A clear photo of a single tile is fine either way — the office will identify it.</div>
         <input type="file" id="gc-rr-tile-photo-input" accept="image/*" capture="environment" style="display:none;" onchange="gcTilePhotoInputChanged(this)"/>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('gc-rr-tile-photo-input').click()">📷 Take / Choose Tile Photo</button>
         <img id="gc-rr-tile-photo-preview" class="hidden" style="width:100%;max-width:220px;display:block;border-radius:var(--radius-md);margin-top:8px;border:1px solid var(--color-border-light);"/>
@@ -1248,7 +1248,7 @@ select option{background:#fff;color:var(--color-text-primary);}
           <label>Describe the profile</label>
           <input type="text" id="gc-tile-profile-other" placeholder="e.g. Monier Elabana" oninput="gcSetTileProfileOther(this.value)"/>
         </div>
-        <div style="font-size:12px;color:var(--color-text-secondary);margin:8px 0 6px;line-height:1.5;">Not sure of the profile? A clear photo of a single tile is fine — the office will identify it.</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin:8px 0 6px;line-height:1.5;">Not sure of the profile? Lift a tile — the maker&#39;s name (Wunderlich, Monier, Boral, Bristile) is usually stamped underneath. A clear photo of a single tile is fine either way — the office will identify it.</div>
         <input type="file" id="gc-tile-photo-input" accept="image/*" capture="environment" style="display:none;" onchange="gcTilePhotoInputChanged(this)"/>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('gc-tile-photo-input').click()">📷 Take / Choose Tile Photo</button>
         <img id="gc-tile-photo-preview" class="hidden" style="width:100%;max-width:220px;display:block;border-radius:var(--radius-md);margin-top:8px;border:1px solid var(--color-border-light);"/>
@@ -1507,7 +1507,7 @@ select option{background:#fff;color:var(--color-text-primary);}
           <label>Describe the profile</label>
           <input type="text" id="ri-tile-profile-other" placeholder="e.g. Monier Elabana" oninput="riSetTileProfileOther(this.value)"/>
         </div>
-        <div style="font-size:12px;color:var(--color-text-secondary);margin:8px 0 6px;line-height:1.5;">Not sure of the profile? A clear photo of a single tile is fine — the office will identify it.</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin:8px 0 6px;line-height:1.5;">Not sure of the profile? Lift a tile — the maker&#39;s name (Wunderlich, Monier, Boral, Bristile) is usually stamped underneath. A clear photo of a single tile is fine either way — the office will identify it.</div>
         <input type="file" id="ri-tile-photo-input" accept="image/*" capture="environment" style="display:none;" onchange="riTilePhotoInputChanged(this)"/>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('ri-tile-photo-input').click()">📷 Take / Choose Tile Photo</button>
         <img id="ri-tile-photo-preview" class="hidden" style="width:100%;max-width:220px;display:block;border-radius:var(--radius-md);margin-top:8px;border:1px solid var(--color-border-light);"/>
@@ -2126,18 +2126,56 @@ const PRICEABLE_LABELS = [...DEFAULT_REPAIRS.filter(l => l !== 'Other (manual en
 // scheduling needs to know access requirements (someone home, balcony,
 // man-hole, EWP + where it parks) and whether safety railing is required.
 
-const TILE_PROFILES = [
-  'Concrete — low profile',
-  'Concrete — high profile / A-line',
-  'Concrete — flat / shingle',
-  'Terracotta — French',
-  'Terracotta — Marseille / double roll',
-  'Terracotta — Swiss / shingle',
-  'Terracotta — Spanish',
-  'Slate',
-  'Not sure — photo taken',
-  'Other'
+// NSW/Sydney tile profiles, ordered by how often they turn up on strata roofs
+// here. Terracotta Marseille is the classic Sydney heritage tile (Wunderlich
+// made them at Rosehill, later Monier/Bristile); the concrete Marseille copy
+// is long out of production but still all over the older suburbs. The
+// discontinued Monier/Boral profiles are called out because they are the ones
+// the office has to source second-hand rather than order in.
+const TILE_PROFILE_GROUPS = [
+  {
+    group: 'Terracotta',
+    profiles: [
+      'Terracotta — Marseille (French pattern)',
+      'Terracotta — Swiss / flat shingle',
+      'Terracotta — Nouveau',
+      'Terracotta — Urban Shingle',
+      'Terracotta — Curvado / pan & cover (barrel)',
+      'Terracotta — Planum (flat interlocking)',
+      'Terracotta — Vienna',
+    ],
+  },
+  {
+    group: 'Concrete',
+    profiles: [
+      'Concrete — Marseille pattern (discontinued)',
+      'Concrete — Elabana (rounded semi-pipe)',
+      'Concrete — Horizon',
+      'Concrete — Cambridge (flat)',
+      'Concrete — Madison',
+      'Concrete — Atura',
+      'Concrete — Nullarbor',
+      'Concrete — Traditional / Homestead',
+      'Concrete — Tudor',
+      'Concrete — Windsor (discontinued)',
+      'Concrete — Macquarie (Boral, discontinued)',
+      'Concrete — Bolero (discontinued)',
+      'Concrete — Slimline / low profile',
+      'Concrete — Shingle / flat',
+    ],
+  },
+  {
+    group: 'Other',
+    profiles: [
+      'Slate',
+      'Not sure — photo taken',
+      'Other',
+    ],
+  },
 ];
+
+// Flat list of every selectable profile, in the same order as the dropdown.
+const TILE_PROFILES = TILE_PROFILE_GROUPS.flatMap(g => g.profiles);
 
 const INSPECTION_REASON_LABELS = {
   leak: 'Leak investigation',
@@ -2271,7 +2309,11 @@ function formatAccessReqSummary(prefix) {
 // ── Tile profile helpers (shared by leak, gutter and inspection flows) ──
 function tileProfileOptionsHTML(selected) {
   return `<option value="">Select profile...</option>` +
-    TILE_PROFILES.map(p => `<option ${p === selected ? 'selected' : ''}>${p}</option>`).join('');
+    TILE_PROFILE_GROUPS.map(g =>
+      `<optgroup label="${g.group}">` +
+      g.profiles.map(p => `<option ${p === selected ? 'selected' : ''}>${p}</option>`).join('') +
+      `</optgroup>`
+    ).join('');
 }
 
 function formatTileProfileValue(profile, otherText, hasPhoto) {
