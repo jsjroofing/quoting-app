@@ -108,6 +108,10 @@ select option{background:#fff;color:var(--color-text-primary);}
 .yn-btn.active-yes{background:var(--color-success-bg);border-color:var(--color-success);color:#3a6b00;}
 .yn-btn.active-no{background:var(--color-error-bg);border-color:var(--color-error);color:var(--color-error);}
 .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;}
+/* Wrapper holding the pinned "most used" row above the full list. */
+.check-grid-wrap{display:block;}
+.check-common{margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--color-border-medium);}
+.check-common-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:2px;}
 .check-item{display:flex;align-items:center;gap:8px;background:var(--color-surface-primary);border:1.5px solid var(--color-border-light);border-radius:var(--radius-md);padding:10px 11px;cursor:pointer;transition:all .15s ease;user-select:none;min-height:44px;}
 .check-item.checked{background:var(--color-success-bg);border-color:var(--color-green);}
 .check-box{width:20px;height:20px;border:1.5px solid var(--color-border-medium);border-radius:var(--radius-sm);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s ease;}
@@ -743,7 +747,7 @@ select option{background:#fff;color:var(--color-text-primary);}
       </div>
     </div>
     <div class="card">
-      <div class="check-grid" id="location-checks"></div>
+      <div class="check-grid-wrap" id="location-checks"></div>
       <label style="margin-top:12px;">Other location / additional notes</label>
       <input type="text" id="location-other" placeholder="e.g. master bedroom, north-facing wall"/>
     </div>
@@ -764,7 +768,7 @@ select option{background:#fff;color:var(--color-text-primary);}
     <div class="section-heading">Observations / Issues</div>
     <div class="section-sub">What was found on the roof? (select all that apply)</div>
     <div class="card">
-      <div class="check-grid" id="obs-checks"></div>
+      <div class="check-grid-wrap" id="obs-checks"></div>
       <label style="margin-top:12px;">Additional observations / notes</label>
       <textarea id="obs-other" placeholder="e.g. minor leak at aerial anchor penetration, debris build up underneath valley tiles..."></textarea>
     </div>
@@ -778,7 +782,7 @@ select option{background:#fff;color:var(--color-text-primary);}
     <div class="section-heading">Works completed</div>
     <div class="section-sub">What was done on site today? (select all that apply)</div>
     <div class="card">
-      <div class="check-grid" id="works-checks"></div>
+      <div class="check-grid-wrap" id="works-checks"></div>
       <label style="margin-top:12px;">Additional works / notes</label>
       <textarea id="works-other" placeholder="e.g. applied temporary flashing to front valley pending further repairs..."></textarea>
     </div>
@@ -958,6 +962,20 @@ select option{background:#fff;color:var(--color-text-primary);}
       Changes are saved permanently to this device
     </div>
     <button class="admin-lock-btn" onclick="lockAdmin()">Lock</button>
+  </div>
+
+  <!-- How long forms are taking (measurement, not a setting) -->
+  <div class="admin-section" style="margin-bottom:16px;">
+    <div class="admin-section-header">
+      <div>
+        <div class="admin-section-title">⏱️ Time per step</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;">Median time spent on each step on this device, so decisions about what to simplify next come from what actually happens in the field. Stays on the phone — nothing is sent anywhere.</div>
+      </div>
+    </div>
+    <div id="step-timing-summary" style="padding:12px 14px;"></div>
+    <div class="admin-add-row">
+      <button class="btn btn-secondary btn-sm" onclick="resetStepTimings()">Reset timings</button>
+    </div>
   </div>
 
   <!-- Labour Rate (applies across all sections) -->
@@ -2934,14 +2952,64 @@ function getAllOptions(key) {
 }
 
 // ==================== RENDER CHECKLISTS ====================
-function renderChecklist(gridId, key) {
-  const grid = document.getElementById(gridId);
-  const options = getAllOptions(key);
-  grid.innerHTML = options.map(label => `
+/**
+ * How often each label has actually ended up in a generated report on this
+ * device. Used to pin the handful a roofer reaches for constantly to the top
+ * of a 14-21 item list, where the cost is scanning rather than tapping.
+ *
+ * Counted at generate time, not on every tap, so toggling an item on and off
+ * while deciding doesn't inflate it.
+ */
+const CHECKLIST_USE_KEY = 'jsj_checklist_use';
+const COMMON_PICKS = 6;
+// Below this, a "most used" row is noise — there isn't enough history to be
+// meaningfully "most".
+const COMMON_MIN_USES = 3;
+
+function loadChecklistUse() {
+  try { return JSON.parse(localStorage.getItem(CHECKLIST_USE_KEY) || '{}'); } catch(e) { return {}; }
+}
+function bumpChecklistUse(key, labels) {
+  if (!labels || !labels.length) return;
+  const all = loadChecklistUse();
+  const counts = all[key] || (all[key] = {});
+  labels.forEach(l => { counts[l] = (counts[l] || 0) + 1; });
+  try { localStorage.setItem(CHECKLIST_USE_KEY, JSON.stringify(all)); } catch(e) {}
+}
+
+function commonPicksFor(key, available) {
+  const counts = loadChecklistUse()[key] || {};
+  return available
+    .filter(l => (counts[l] || 0) >= COMMON_MIN_USES)
+    .sort((a, b) => (counts[b] || 0) - (counts[a] || 0))
+    .slice(0, COMMON_PICKS);
+}
+
+function checkItemHTML(label) {
+  return `
     <div class="check-item" onclick="toggleCheck(this)">
       <div class="check-box"><span class="check-tick">✓</span></div>
       <span class="check-label">${label}</span>
-    </div>`).join('');
+    </div>`;
+}
+
+function renderChecklist(gridId, key) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  const options = getAllOptions(key);
+  const common = commonPicksFor(key, options);
+
+  // The most-used items are pinned above as a shortcut — the full list keeps
+  // its original order underneath, untouched. Resorting the main list would
+  // break the muscle memory roofers build for where things sit, which makes a
+  // UI feel faster in a demo and slower in the hand.
+  const commonRow = common.length ? `
+    <div class="check-common">
+      <div class="check-common-label">Most used</div>
+      <div class="check-grid">${common.map(checkItemHTML).join('')}</div>
+    </div>` : '';
+
+  grid.innerHTML = commonRow + `<div class="check-grid">${options.map(checkItemHTML).join('')}</div>`;
 }
 
 function refreshAllChecklists() {
@@ -2981,7 +3049,10 @@ function showPage(p) {
   if(tabEl) tabEl.classList.add('active');
   if(p==='home') renderResumeCard();
   if(p==='saved') renderSaved();
-  if(p==='admin') { initLabourRateAdmin('-hub'); initGCAdminRate('-hub'); initAdminCostRateAdmin('-hub'); initHarnessCostRateAdmin('-hub'); initAiPolishProxyAdmin(); }
+  if(p==='admin') { initLabourRateAdmin('-hub'); initGCAdminRate('-hub'); initAdminCostRateAdmin('-hub'); initHarnessCostRateAdmin('-hub'); initAiPolishProxyAdmin(); renderStepTimings(); }
+  // Leaving a form stops the clock, so time spent on an output page or in
+  // admin isn't attributed to the last step of the form.
+  if(!['form','gutter','inspection','gutterreport'].includes(p)) markStep(null, null);
   if(p==='admin-leak') renderAdminPage();
   if(p==='admin-gutter') initGCAdminRate();
   if(p==='admin-inspection') riRenderAdminPage();
@@ -3003,6 +3074,9 @@ function openSection(section) {
   if (existing && !confirm(`You have an unfinished ${existing.label.toLowerCase()}. Starting a new form will discard it.\n\nStart a new one anyway?`)) return;
   clearDraft();
   activeDraftFlow = SECTION_DRAFT_FLOW[section] || null;
+  // Start the clock on the opening step. Tiles that skip straight past step 0
+  // close it out immediately, and the sub-second sample is discarded.
+  markStep(FLOW_TIMING_LABEL[activeDraftFlow], 0);
 
   if(section==='leak') { showPage('form'); resetForm(); }
   else if(section==='inspection') { resetInspectionForm(); showPage('inspection'); }
@@ -3205,6 +3279,7 @@ function goSec(n) {
   if(n >= 1 && (leakMode === 'multiple' || leakMode === 'multiple-units')) updateMultiLeakBanner();
   window.scrollTo(0,0);
   saveDraft();
+  markStep('leak', n);
 }
 
 // ==================== PASSCODE ====================
@@ -3471,8 +3546,12 @@ function collectSec(n) {
 }
 
 function getChecked(gridId) {
-  return [...document.getElementById(gridId).querySelectorAll('.check-item.checked')]
-    .map(el=>el.querySelector('.check-label').textContent.trim());
+  // Deduped: a pinned "most used" item is the same choice as its twin in the
+  // full list below, not a second one.
+  return [...new Set(
+    [...document.getElementById(gridId).querySelectorAll('.check-item.checked')]
+      .map(el => el.querySelector('.check-label').textContent.trim())
+  )];
 }
 
 // ==================== TOGGLES ====================
@@ -3487,7 +3566,20 @@ function setQuoteYN(v) {
   document.getElementById('quote-no').className='yn-btn'+(v==='no'?' active-no':'');
   document.getElementById('quote-section').style.display=v==='yes'?'block':'none';
 }
-function toggleCheck(el) { el.classList.toggle('checked'); }
+// A label pinned to the "Most used" row also appears in the full list below.
+// Both are the same choice, so ticking either keeps the other in step.
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  const wrap = el.closest('.check-grid-wrap');
+  const label = el.querySelector('.check-label')?.textContent.trim();
+  if (!wrap || !label) return;
+  const on = el.classList.contains('checked');
+  wrap.querySelectorAll('.check-item').forEach(other => {
+    if (other !== el && other.querySelector('.check-label')?.textContent.trim() === label) {
+      other.classList.toggle('checked', on);
+    }
+  });
+}
 function toggleDifficult() {
   document.getElementById('difficult-reason-wrap').classList.toggle('hidden',!document.getElementById('difficult-access').checked);
 }
@@ -3804,6 +3896,14 @@ function generateReport() {
   const allLeaks = (leakMode === 'multiple' || leakMode === 'multiple-units')
     ? [...leakEntries, JSON.parse(JSON.stringify(state))]
     : [state];
+
+  // Record what actually made it into a report, so the checklists can pin the
+  // labels this device reaches for most.
+  allLeaks.forEach(leak => {
+    bumpChecklistUse('locations', leak.locations);
+    bumpChecklistUse('observations', leak.observations);
+    bumpChecklistUse('works', leak.works);
+  });
 
   let reportOut = `Inspection type: ${getInspectionReasonLabel()}\n\n`;
   let quoteOut = '';
@@ -4568,6 +4668,7 @@ function gcGoSec(n) {
   gcCurrentSec = n;
   window.scrollTo(0,0);
   saveDraft();
+  markStep('gutter quote', n);
 }
 
 function buildGutterScope(screen, notes, railing) {
@@ -5311,6 +5412,7 @@ function riGoSec(n) {
   riCurrentSec = n;
   window.scrollTo(0,0);
   saveDraft();
+  markStep('roof inspection', n);
 }
 
 function setRIMode(val) {
@@ -6318,6 +6420,91 @@ function resetInspectionForm() {
   document.getElementById('mm-areas-stage')?.classList.add('hidden');
 }
 
+// ==================== STEP TIMING ====================
+/**
+ * Everything in this round of simplification was sized by counting taps by
+ * hand. That's a reasonable way to start and a poor way to continue, so the
+ * app now measures how long each step actually takes.
+ *
+ * Medians, not means — one form left open on the roof while someone takes a
+ * phone call would drag an average anywhere. Kept on the device and shown in
+ * the passcode-protected admin hub; nothing is transmitted.
+ */
+const STEP_TIMING_KEY = 'jsj_step_timings';
+const MAX_SAMPLES_PER_STEP = 40;
+// Longer than this and the phone was almost certainly in a pocket, not in use.
+const STEP_TIMING_CEILING_MS = 10 * 60 * 1000;
+
+let currentStepKey = null;
+let currentStepStarted = 0;
+
+// Human-readable flow names for the timing table.
+const FLOW_TIMING_LABEL = {
+  leak: 'leak', gc: 'gutter quote', ri: 'roof inspection', gr: 'gutter work order'
+};
+
+function loadStepTimings() {
+  try { return JSON.parse(localStorage.getItem(STEP_TIMING_KEY) || '{}'); } catch(e) { return {}; }
+}
+
+// Closes off the step being left and opens the next one.
+function markStep(flow, sec) {
+  const now = Date.now();
+  if (currentStepKey && currentStepStarted) {
+    const elapsed = now - currentStepStarted;
+    if (elapsed > 500 && elapsed < STEP_TIMING_CEILING_MS) {
+      const all = loadStepTimings();
+      const samples = all[currentStepKey] || (all[currentStepKey] = []);
+      samples.push(Math.round(elapsed / 1000));
+      if (samples.length > MAX_SAMPLES_PER_STEP) all[currentStepKey] = samples.slice(-MAX_SAMPLES_PER_STEP);
+      try { localStorage.setItem(STEP_TIMING_KEY, JSON.stringify(all)); } catch(e) {}
+    }
+  }
+  currentStepKey = (flow && sec !== undefined && sec !== null) ? `${flow}:${sec}` : null;
+  currentStepStarted = now;
+}
+
+function median(nums) {
+  const s = [...nums].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2);
+}
+
+function renderStepTimings() {
+  const el = document.getElementById('step-timing-summary');
+  if (!el) return;
+  const all = loadStepTimings();
+  const rows = Object.entries(all)
+    .filter(([, samples]) => samples.length)
+    .sort((a, b) => median(b[1]) - median(a[1]));
+
+  if (!rows.length) {
+    el.innerHTML = `<div style="font-size:13px;color:var(--color-text-secondary);">No timings yet — they build up as forms are filled in.</div>`;
+    return;
+  }
+  const fmt = s => s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`;
+  el.innerHTML = `
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;">Slowest first.</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;">
+      <tr style="text-align:left;color:var(--color-text-tertiary);font-size:11px;text-transform:uppercase;letter-spacing:.06em;">
+        <th style="padding:4px 0;">Step</th><th style="padding:4px 0;">Median</th><th style="padding:4px 0;">Samples</th>
+      </tr>
+      ${rows.map(([key, samples]) => `
+        <tr style="border-top:1px solid var(--color-border-light);">
+          <td style="padding:6px 0;">${key}</td>
+          <td style="padding:6px 0;font-weight:600;">${fmt(median(samples))}</td>
+          <td style="padding:6px 0;color:var(--color-text-secondary);">${samples.length}</td>
+        </tr>`).join('')}
+    </table>`;
+}
+
+function resetStepTimings() {
+  if (!confirm("Clear the step timings recorded on this device?")) return;
+  localStorage.removeItem(STEP_TIMING_KEY);
+  renderStepTimings();
+  toast('Timings cleared');
+}
+
 // ==================== DRAFTS (autosave & resume) ====================
 /**
  * Nothing used to be written to storage until Generate was tapped, so a phone
@@ -7039,6 +7226,7 @@ function grGoSec(n) {
   grCurrentSec = n;
   window.scrollTo(0,0);
   saveDraft();
+  markStep('gutter work order', n);
 }
 
 /**
