@@ -132,6 +132,46 @@ select option{background:#fff;color:var(--color-text-primary);}
 .btn-green:active{background:#061e38;}
 .btn-sm{padding:8px 16px;font-size:14px;width:auto;min-height:36px;}
 .btn-group{display:flex;gap:8px;margin-top:12px;}
+
+/* Compact filter above a repair picker — deliberately lighter than a real
+   field so it reads as a way into the list, not another thing to fill in. */
+.repair-filter{
+  font-size:14px!important;
+  padding:8px 10px!important;
+  margin-bottom:6px;
+  background:var(--color-surface-secondary)!important;
+  border-style:dashed!important;
+}
+
+/* ── STEP NAVIGATION ──
+   Back/Next stays pinned to the bottom of the viewport on wizard steps, so it's
+   always under the thumb. The long steps (roof access, quote/scope, the
+   inspection item list) previously ended with a scroll-hunt to find Next.
+   Scoped to the four form pages — output pages, modals and the mud-map's own
+   inline controls keep the plain flow layout. */
+#page-form .btn-group,
+#page-gutter .btn-group,
+#page-inspection .btn-group,
+#page-gutterreport .btn-group,
+.step-nav{
+  position:sticky;
+  bottom:0;
+  z-index:20;
+  /* Bleed to the page edges so the bar reads as chrome, not a card. */
+  margin-left:calc(var(--space-4) * -1);
+  margin-right:calc(var(--space-4) * -1);
+  padding:var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom));
+  background:var(--color-surface-secondary);
+  border-top:1px solid var(--color-border-light);
+  box-shadow:0 -4px 12px rgba(35,31,32,0.05);
+}
+.step-nav{display:flex;gap:8px;margin-top:12px;}
+/* Control groups that sit *inside* a step (mud-map undo/clear) are not step
+   navigation and must scroll with their content. */
+#page-inspection .btn-group.inline-controls{
+  position:static;margin-left:0;margin-right:0;padding:0;
+  background:none;border-top:none;box-shadow:none;
+}
 .report-box{background:var(--color-surface-primary);border:1px solid var(--color-border-light);border-radius:var(--radius-lg);padding:20px;font-size:14px;color:var(--color-text-primary);line-height:1.8;white-space:pre-wrap;margin-bottom:12px;box-shadow:var(--elevation-1);font-variant-numeric:tabular-nums;}
 .section-label{font-size:11px;font-weight:700;color:var(--color-blue);text-transform:uppercase;letter-spacing:.1em;margin:20px 0 8px;}
 .copy-btn{display:flex;align-items:center;gap:8px;padding:13px 18px;background:var(--color-surface-primary);border:1.5px solid var(--color-border-light);border-radius:var(--radius-md);color:var(--color-blue);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;margin-bottom:8px;width:100%;justify-content:center;min-height:48px;font-family:inherit;box-shadow:var(--elevation-1);}
@@ -332,35 +372,6 @@ select option{background:#fff;color:var(--color-text-primary);}
 
 .modal-overlay{position:fixed;inset:0;background:rgba(8,43,81,.75);z-index:500;display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(6px);}
 .modal-overlay.hidden{display:none!important;}
-/* ── HOME TILES ── */
-.home-tiles{display:flex;flex-direction:column;gap:12px;margin-top:4px;}
-.home-tile{
-  display:flex;align-items:center;gap:16px;
-  background:var(--color-surface-primary);
-  border:1px solid var(--color-border-light);
-  border-left:4px solid var(--color-green);
-  border-radius:var(--radius-lg);
-  padding:18px 16px;cursor:pointer;
-  transition:all .2s ease;
-  box-shadow:var(--elevation-1);
-}
-.home-tile:hover{box-shadow:var(--elevation-2);transform:translateY(-1px);}
-.home-tile:active{background:var(--color-surface-secondary);transform:translateY(0);}
-.home-tile-icon{font-size:32px;flex-shrink:0;width:48px;text-align:center;}
-.home-tile-body{flex:1;}
-.home-tile-title{font-size:16px;font-weight:700;color:var(--color-dark-blue);margin-bottom:4px;}
-.home-tile-desc{font-size:13px;color:var(--color-text-secondary);line-height:1.4;}
-.home-tile-arrow{font-size:24px;color:var(--color-green);font-weight:700;flex-shrink:0;}
-
-/* ── SECTION NAV (back button inside sub-sections) ── */
-.section-back{
-  display:flex;align-items:center;gap:8px;
-  background:none;border:none;
-  color:var(--color-blue);font-size:14px;font-weight:600;
-  cursor:pointer;padding:0;font-family:inherit;
-  margin-bottom:16px;
-}
-.section-back:hover{color:var(--color-dark-blue);}
 
 /* ── COMING SOON ── */
 .coming-soon{
@@ -645,7 +656,7 @@ select option{background:#fff;color:var(--color-text-primary);}
         <div><div class="gc-option-title">Multiple leaks — multiple units</div><div class="gc-option-desc">Leaks across different unit numbers — enter a unit number for each</div></div>
       </button>
     </div>
-    <div style="margin-top:20px;">
+    <div class="step-nav">
       <button class="btn btn-primary" onclick="goSec(1)">Next →</button>
     </div>
   </div>
@@ -657,7 +668,7 @@ select option{background:#fff;color:var(--color-text-primary);}
       <button class="yn-btn active-yes" id="yn-yes" onclick="setYN('yes')">✓ Yes</button>
       <button class="yn-btn" id="yn-no" onclick="setYN('no')">✕ No</button>
     </div>
-    <div style="margin-top:20px;">
+    <div class="step-nav">
       <button class="btn btn-primary" onclick="goSec(2)">Next →</button>
     </div>
   </div>
@@ -1124,7 +1135,7 @@ select option{background:#fff;color:var(--color-text-primary);}
         <div><div class="gc-option-title">Gutter Clean + Roof Report</div><div class="gc-option-desc">Both jobs completed together with one combined price</div></div>
       </button>
     </div>
-    <div style="margin-top:20px;">
+    <div class="step-nav">
       <button class="btn btn-primary" onclick="gcGoSec(1)">Next →</button>
     </div>
   </div>
@@ -1513,7 +1524,7 @@ select option{background:#fff;color:var(--color-text-primary);}
         <img id="ri-tile-photo-preview" class="hidden" style="width:100%;max-width:220px;display:block;border-radius:var(--radius-md);margin-top:8px;border:1px solid var(--color-border-light);"/>
       </div>
     </div>
-    <div style="margin-top:20px;">
+    <div class="step-nav">
       <button class="btn btn-primary" onclick="riGoSec(2)">Next →</button>
     </div>
   </div>
@@ -1579,7 +1590,7 @@ select option{background:#fff;color:var(--color-text-primary);}
           <div id="mm-grid-wrap" style="position:relative;width:100%;background:var(--color-surface-secondary);border-radius:var(--radius-md);overflow:hidden;touch-action:none;">
             <svg id="mm-grid-svg" viewBox="0 0 320 320" style="width:100%;display:block;"></svg>
           </div>
-          <div class="btn-group" style="margin-top:10px;">
+          <div class="btn-group inline-controls" style="margin-top:10px;">
             <button class="btn btn-secondary" onclick="mmUndoPoint()">↩ Undo Point</button>
             <button class="btn btn-secondary" onclick="mmClearOutline()">🗑 Clear</button>
           </div>
@@ -1693,7 +1704,7 @@ select option{background:#fff;color:var(--color-text-primary);}
         <div><div class="gc-option-title">Gutter Clean + Roof Report</div><div class="gc-option-desc">Document the gutter clean, then complete a full roof report</div></div>
       </button>
     </div>
-    <div style="margin-top:20px;">
+    <div class="step-nav">
       <button class="btn btn-primary" onclick="grGoSec(1)">Next →</button>
     </div>
   </div>
@@ -2120,6 +2131,64 @@ const DEFAULT_REPAIRS = [
 // appended explicitly — keep this in sync with prices.json.
 const PRICEABLE_LABELS = [...DEFAULT_REPAIRS.filter(l => l !== 'Other (manual entry)'), 'Broken tiles'];
 
+// The label that reveals the free-text "describe repair" field.
+const MANUAL_REPAIR_LABEL = 'Other (manual entry)';
+
+/**
+ * The same repair labels, clustered for the picker.
+ *
+ * DEFAULT_REPAIRS grew by merging three separate lists, leaving a flat ~50
+ * option dropdown that had to be scanned end to end every time. Native mobile
+ * pickers render optgroup headings, so grouping lets a roofer jump straight to
+ * the right cluster. Groups are ordered by how often they come up on a job.
+ *
+ * This is presentation only — DEFAULT_REPAIRS stays the source of truth for
+ * which labels exist and what they're called. A label that isn't listed here
+ * (anything added through Admin) still shows up, under "Added on this device",
+ * so the two can never drift out of sync in a way that hides an option.
+ *
+ * 'Replace broken tiles' leads the first group deliberately: it's the most
+ * common repair and stays the default selection for a new row.
+ */
+const REPAIR_GROUPS = [
+  { group: 'Tiles & ridge capping', labels: [
+    'Replace broken tiles', 'Broken tiles under ridge caps', 'Broken ridge caps',
+    'Broken/fractured apex', 'Repoint ridge caps', 'Re-bed and repoint ridge caps',
+    'Rebed caps', 'Repoint caps', 'Rebed & point gables incl. tin + fibro',
+    'Repoint gables'
+  ]},
+  { group: 'Gutters & downpipes', labels: [
+    'Replace gutter section', 'Remove & replace nominated section of gutter',
+    'Reseal gutter join', 'Reseal internal gutter corner',
+    'Reseal external gutter corner incl. rebed & point disturbed ridge cap',
+    'Remove & replace external gutter corner incl. rebed & point disturbed ridge cap',
+    'Replace internal gutter corner', 'Install stop end',
+    'Install additional downpipe', 'Downpipe replacement'
+  ]},
+  { group: 'Valleys', labels: [
+    'Clear valley debris', 'Replace valley iron', 'Missing/broken valley cuts',
+    'Valley clips', 'Reflash valley termination'
+  ]},
+  { group: 'Flashings & penetrations', labels: [
+    'Install AquaFlash flashing', 'Upgrade flashing', 'Replace Dektite',
+    'Reseal stinkpipe flashing', 'Remove & replace stinkpipe flashing',
+    'Extend existing stinkpipe flashing using Aquaflash',
+    'Reseal aerial & aerial anchor points', 'Reflash TV aerial',
+    'Reflash gable termination',
+    'Supply & install Aquaflash soaker under existing lead',
+    'Supply & install Aquaflash + Colorbond compression trim',
+    'Cut tiles behind penetration (whirlybird, skydome etc.)'
+  ]},
+  { group: 'Metal roof', labels: [
+    'Replace roof sheet', 'Corroded/rusted roof sheet',
+    'Loose or missing screw fixings', 'Failed/deteriorated ridge capping',
+    'Failed flashing', 'Failed sealant at roof penetration'
+  ]},
+  { group: 'Inspection', labels: [
+    'Full roof inspection required'
+  ]}
+];
+
 // ==================== INSPECTION TYPE / TILE PROFILE / ACCESS & SAFETY REQUIREMENTS ====================
 // Added from office (Jess) feedback: every report must say what the inspection
 // was about, quotes must carry the tile profile (or a photo of a tile), and
@@ -2503,41 +2572,7 @@ function saveCustom(key, arr) {
   localStorage.setItem('jsj_custom_'+key, JSON.stringify(arr));
 }
 
-// ==================== LABOUR RATE ====================
-const DEFAULT_LABOUR_RATE = 400;
-
-function getLabourRate() {
-  const stored = parseFloat(localStorage.getItem('jsj_labour_rate'));
-  if (!isNaN(stored) && stored > 0) return stored;
-  const remote = getRemoteRate('labour_rate');
-  return remote !== null ? remote : DEFAULT_LABOUR_RATE;
-}
-
-function saveLabourRate(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('labour-rate-input'+suffix);
-  const val = parseFloat(input.value);
-  if(!isNaN(val) && val > 0) {
-    localStorage.setItem('jsj_labour_rate', val);
-  } else if(input.value === '') {
-    localStorage.removeItem('jsj_labour_rate');
-  }
-  updateLabourRatePreview('');
-  updateLabourRatePreview('-hub');
-  syncLabourRateInputs();
-}
-
-function updateLabourRatePreview(suffix) {
-  suffix = suffix || '';
-  const rate = getLabourRate();
-  const preview = document.getElementById('labour-rate-preview'+suffix);
-  if(!preview) return;
-  preview.innerHTML =
-    `<strong>Example:</strong> 2 men × 3 hours × $${rate.toFixed(2)} = <strong>$${(2 * 3 * rate).toFixed(2)}</strong> labour<br>` +
-    `<strong>Formula:</strong> (men × hours × $${rate.toFixed(2)}) + (material cost ÷ 0.3)`;
-}
-
-// ==================== ADMIN COST & HARNESS COST (shared across every quote) ====================
+// ==================== RATES ====================
 // Hours-to-days conversion shared by every pricing calculation in the app —
 // 8 hours = 1 day, always rounds UP to the next whole day, minimum 1 day.
 const HOURS_PER_DAY = 8;
@@ -2546,21 +2581,123 @@ function hoursToDays(hours) {
   return Math.max(1, Math.ceil(h / HOURS_PER_DAY));
 }
 
-const DEFAULT_ADMIN_COST_RATE = 127;
-const DEFAULT_HARNESS_COST_RATE = 160;
+/**
+ * Every rate in the app behaves identically: a device override in
+ * localStorage beats prices.json, which beats the hardcoded fallback. Each
+ * one is also edited in two places (the section's own admin page, suffix '',
+ * and the admin hub, suffix '-hub') which must stay in sync.
+ *
+ * That logic is written once below and driven from this table. To add a rate,
+ * add a row — don't copy the functions.
+ */
+const RATE_CONFIG = {
+  labour: {
+    storageKey: 'jsj_labour_rate', remoteKey: 'labour_rate',
+    inputId: 'labour-rate-input', previewId: 'labour-rate-preview',
+    fallback: 400,
+    preview: r =>
+      `<strong>Example:</strong> 2 men × 3 hours × $${r.toFixed(2)} = <strong>$${(2 * 3 * r).toFixed(2)}</strong> labour<br>` +
+      `<strong>Formula:</strong> (men × hours × $${r.toFixed(2)}) + (material cost ÷ 0.3)`
+  },
+  gc: {
+    storageKey: 'jsj_gc_rate', remoteKey: 'gc_rate',
+    inputId: 'gc-rate-input', previewId: 'gc-rate-preview',
+    fallback: 230,
+    preview: r =>
+      `<strong>Example:</strong> 2 men × 3 hours × $${r.toFixed(2)} = <strong>$${(2 * 3 * r).toFixed(2)} + GST</strong><br>` +
+      `<strong>Formula:</strong> men × hours × $${r.toFixed(2)}`
+  },
+  admin: {
+    storageKey: 'jsj_admin_cost_rate', remoteKey: 'admin_cost_rate',
+    inputId: 'admin-cost-rate-input', previewId: 'admin-cost-rate-preview',
+    fallback: 127,
+    preview: r =>
+      `<strong>1 day job:</strong> $${r.toFixed(2)}<br>` +
+      `<strong>2 day job:</strong> $${(r * 2).toFixed(2)}<br>` +
+      `<strong>Formula:</strong> $${r.toFixed(2)} × days (flat, regardless of tradesmen — 8 hrs = 1 day, rounded up)`
+  },
+  harness: {
+    storageKey: 'jsj_harness_cost_rate', remoteKey: 'harness_cost_rate',
+    inputId: 'harness-cost-rate-input', previewId: 'harness-cost-rate-preview',
+    fallback: 160,
+    preview: r =>
+      `<strong>Example:</strong> 2 men × 2 days × $${r.toFixed(2)} = <strong>$${(2 * 2 * r).toFixed(2)}</strong><br>` +
+      `<strong>Formula:</strong> $${r.toFixed(2)} × tradesmen × days (8 hrs = 1 day, rounded up)`
+  }
+};
 
-function getAdminCostRate() {
-  const stored = parseFloat(localStorage.getItem('jsj_admin_cost_rate'));
+// The two admin surfaces every rate input appears on.
+const RATE_SUFFIXES = ['', '-hub'];
+
+function getRate(key) {
+  const c = RATE_CONFIG[key];
+  const stored = parseFloat(localStorage.getItem(c.storageKey));
   if (!isNaN(stored) && stored > 0) return stored;
-  const remote = getRemoteRate('admin_cost_rate');
-  return remote !== null ? remote : DEFAULT_ADMIN_COST_RATE;
+  const remote = getRemoteRate(c.remoteKey);
+  return remote !== null ? remote : c.fallback;
 }
-function getHarnessCostRate() {
-  const stored = parseFloat(localStorage.getItem('jsj_harness_cost_rate'));
-  if (!isNaN(stored) && stored > 0) return stored;
-  const remote = getRemoteRate('harness_cost_rate');
-  return remote !== null ? remote : DEFAULT_HARNESS_COST_RATE;
+
+function saveRate(key, suffix) {
+  const c = RATE_CONFIG[key];
+  const input = document.getElementById(c.inputId + (suffix || ''));
+  if (!input) return;
+  const val = parseFloat(input.value);
+  if (!isNaN(val) && val > 0) localStorage.setItem(c.storageKey, val);
+  else if (input.value === '') localStorage.removeItem(c.storageKey);
+  RATE_SUFFIXES.forEach(s => updateRatePreview(key, s));
+  syncRateInputs(key);
 }
+
+function syncRateInputs(key) {
+  const rate = getRate(key);
+  RATE_SUFFIXES.forEach(s => {
+    const el = document.getElementById(RATE_CONFIG[key].inputId + s);
+    if (el) el.value = rate;
+  });
+}
+
+function updateRatePreview(key, suffix) {
+  const c = RATE_CONFIG[key];
+  const preview = document.getElementById(c.previewId + (suffix || ''));
+  if (!preview) return;
+  preview.innerHTML = c.preview(getRate(key));
+}
+
+function initRateAdmin(key, suffix) {
+  const c = RATE_CONFIG[key];
+  const input = document.getElementById(c.inputId + (suffix || ''));
+  if (!input) return;
+  const remote = getRemoteRate(c.remoteKey);
+  input.placeholder = remote !== null ? remote : c.fallback;
+  input.value = getRate(key);
+  updateRatePreview(key, suffix);
+}
+
+// Used after a price migration or reset, when every rate may have moved.
+function syncAllRates() {
+  Object.keys(RATE_CONFIG).forEach(key => {
+    syncRateInputs(key);
+    RATE_SUFFIXES.forEach(s => updateRatePreview(key, s));
+  });
+}
+
+// Named wrappers. These are the app's public rate API — inline HTML handlers
+// and the test suite both call them by name off `window`, so they stay as
+// hoisted function declarations rather than consts.
+function getLabourRate()      { return getRate('labour'); }
+function getGCRate()          { return getRate('gc'); }
+function getAdminCostRate()   { return getRate('admin'); }
+function getHarnessCostRate() { return getRate('harness'); }
+
+function saveLabourRate(suffix)      { saveRate('labour', suffix); }
+function saveGCRate(suffix)          { saveRate('gc', suffix); }
+function saveAdminCostRate(suffix)   { saveRate('admin', suffix); }
+function saveHarnessCostRate(suffix) { saveRate('harness', suffix); }
+
+function initLabourRateAdmin(suffix)       { initRateAdmin('labour', suffix); }
+function initGCAdminRate(suffix)           { initRateAdmin('gc', suffix); }
+function initAdminCostRateAdmin(suffix)    { initRateAdmin('admin', suffix); }
+function initHarnessCostRateAdmin(suffix)  { initRateAdmin('harness', suffix); }
 
 /**
  * Admin cost is flat per day, regardless of tradesmen count.
@@ -2573,104 +2710,6 @@ function calcAdminCost(hours) {
 }
 function calcHarnessCost(men, hours) {
   return getHarnessCostRate() * (parseFloat(men) || 0) * hoursToDays(hours);
-}
-
-function saveAdminCostRate(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('admin-cost-rate-input'+suffix);
-  const val = parseFloat(input.value);
-  if(!isNaN(val) && val > 0) {
-    localStorage.setItem('jsj_admin_cost_rate', val);
-  } else if(input.value === '') {
-    localStorage.removeItem('jsj_admin_cost_rate');
-  }
-  updateAdminCostPreview('');
-  updateAdminCostPreview('-hub');
-  syncAdminCostInputs();
-}
-function syncAdminCostInputs() {
-  const rate = getAdminCostRate();
-  document.getElementById('admin-cost-rate-input')?.setAttribute('value', rate);
-  const main = document.getElementById('admin-cost-rate-input');
-  const hub = document.getElementById('admin-cost-rate-input-hub');
-  if(main) main.value = rate;
-  if(hub) hub.value = rate;
-}
-function updateAdminCostPreview(suffix) {
-  suffix = suffix || '';
-  const rate = getAdminCostRate();
-  const preview = document.getElementById('admin-cost-rate-preview'+suffix);
-  if(!preview) return;
-  preview.innerHTML =
-    `<strong>1 day job:</strong> $${rate.toFixed(2)}<br>` +
-    `<strong>2 day job:</strong> $${(rate*2).toFixed(2)}<br>` +
-    `<strong>Formula:</strong> $${rate.toFixed(2)} × days (flat, regardless of tradesmen — 8 hrs = 1 day, rounded up)`;
-}
-function initAdminCostRateAdmin(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('admin-cost-rate-input'+suffix);
-  if(input) {
-    input.placeholder = getRemoteRate('admin_cost_rate') !== null ? getRemoteRate('admin_cost_rate') : DEFAULT_ADMIN_COST_RATE;
-    input.value = getAdminCostRate();
-    updateAdminCostPreview(suffix);
-  }
-}
-
-function saveHarnessCostRate(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('harness-cost-rate-input'+suffix);
-  const val = parseFloat(input.value);
-  if(!isNaN(val) && val > 0) {
-    localStorage.setItem('jsj_harness_cost_rate', val);
-  } else if(input.value === '') {
-    localStorage.removeItem('jsj_harness_cost_rate');
-  }
-  updateHarnessCostPreview('');
-  updateHarnessCostPreview('-hub');
-  syncHarnessCostInputs();
-}
-function syncHarnessCostInputs() {
-  const rate = getHarnessCostRate();
-  const main = document.getElementById('harness-cost-rate-input');
-  const hub = document.getElementById('harness-cost-rate-input-hub');
-  if(main) main.value = rate;
-  if(hub) hub.value = rate;
-}
-function updateHarnessCostPreview(suffix) {
-  suffix = suffix || '';
-  const rate = getHarnessCostRate();
-  const preview = document.getElementById('harness-cost-rate-preview'+suffix);
-  if(!preview) return;
-  preview.innerHTML =
-    `<strong>Example:</strong> 2 men × 2 days × $${rate.toFixed(2)} = <strong>$${(2*2*rate).toFixed(2)}</strong><br>` +
-    `<strong>Formula:</strong> $${rate.toFixed(2)} × tradesmen × days (8 hrs = 1 day, rounded up)`;
-}
-function initHarnessCostRateAdmin(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('harness-cost-rate-input'+suffix);
-  if(input) {
-    input.placeholder = getRemoteRate('harness_cost_rate') !== null ? getRemoteRate('harness_cost_rate') : DEFAULT_HARNESS_COST_RATE;
-    input.value = getHarnessCostRate();
-    updateHarnessCostPreview(suffix);
-  }
-}
-
-function syncLabourRateInputs() {
-  const rate = getLabourRate();
-  const main = document.getElementById('labour-rate-input');
-  const hub = document.getElementById('labour-rate-input-hub');
-  if(main) main.value = rate;
-  if(hub) hub.value = rate;
-}
-
-function initLabourRateAdmin(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('labour-rate-input'+suffix);
-  if(input) {
-    input.placeholder = getRemoteRate('labour_rate') !== null ? getRemoteRate('labour_rate') : DEFAULT_LABOUR_RATE;
-    input.value = getLabourRate();
-    updateLabourRatePreview(suffix);
-  }
 }
 // ==================== REMOTE PRICES (prices.json) ====================
 // Single source of truth, hand-edited on GitHub and deployed with the app.
@@ -2739,10 +2778,7 @@ function maybeMigrateToCentralPrices() {
   localStorage.setItem(PRICES_MIGRATED_KEY, signature);
 
   if (cleared > 0) {
-    syncLabourRateInputs(); syncAdminCostInputs(); syncHarnessCostInputs(); syncGCRateInputs();
-    ['', '-hub'].forEach(s => {
-      updateLabourRatePreview(s); updateAdminCostPreview(s); updateHarnessCostPreview(s); updateGCRatePreview(s);
-    });
+    syncAllRates();
     const notify = () => { try { toast('Now using central JSJ prices ✓'); } catch(e) {} };
     if (document.getElementById('toast')) notify();
     else document.addEventListener('DOMContentLoaded', notify);
@@ -2780,10 +2816,7 @@ function resetToCentralPrices() {
   ['jsj_labour_rate', 'jsj_gc_rate', 'jsj_admin_cost_rate', 'jsj_harness_cost_rate', 'jsj_prices']
     .forEach(k => localStorage.removeItem(k));
   if (remotePrices && remotePrices.rates) localStorage.setItem(PRICES_MIGRATED_KEY, pricesSignature());
-  syncLabourRateInputs(); syncAdminCostInputs(); syncHarnessCostInputs(); syncGCRateInputs();
-  ['', '-hub'].forEach(s => {
-    updateLabourRatePreview(s); updateAdminCostPreview(s); updateHarnessCostPreview(s); updateGCRatePreview(s);
-  });
+  syncAllRates();
   toast('Device now follows central prices ✓');
 }
 
@@ -3434,32 +3467,59 @@ function getQuoteOptions() {
   return getAllOptions('repairs');
 }
 
-function refreshQuoteOptions() {
-  // Rebuild selects in any existing open quote items
-  document.querySelectorAll('.quote-item').forEach(el => {
-    const id = el.id.replace('qi-','');
-    const sel = document.getElementById('qi-type-'+id);
-    if(!sel) return;
-    const currentVal = sel.value;
-    sel.innerHTML = getQuoteOptions().map(o=>`<option>${o}</option>`).join('');
-    // Restore previous selection if still exists
-    if([...sel.options].some(o=>o.value===currentVal)) sel.value = currentVal;
+// ==================== REPAIR ITEM ROW (shared) ====================
+// The same select-qty-unit row is used by the leak quote, the "unrelated items
+// noticed" block and the gutter-clean work order repairs. It used to be three
+// copies of the renderer and three of the collector; it's one of each now, so a
+// change to the picker lands everywhere at once.
+
+/**
+ * Builds the grouped <option> markup for a repair picker.
+ *
+ * `selected` is always kept selectable even when it doesn't match the filter,
+ * so narrowing the list can never silently change what a row is quoting.
+ * 'Other (manual entry)' is always offered last, so a filter that matches
+ * nothing still leaves a way to type the repair in by hand.
+ */
+function repairOptionsHTML(selected, filter) {
+  const available = getQuoteOptions();
+  const q = (filter || '').toLowerCase().trim();
+  const keep = l => !q || l.toLowerCase().includes(q) || l === selected;
+  const opt = l => `<option${l === selected ? ' selected' : ''}>${l}</option>`;
+
+  const known = new Set();
+  const sections = [];
+  REPAIR_GROUPS.forEach(g => {
+    const present = g.labels.filter(l => available.includes(l));
+    present.forEach(l => known.add(l));
+    const shown = present.filter(keep);
+    if (shown.length) sections.push({ group: g.group, labels: shown });
   });
+
+  // Anything REPAIR_GROUPS doesn't know about — items added through Admin.
+  const custom = available.filter(l => !known.has(l) && l !== MANUAL_REPAIR_LABEL).filter(keep);
+  if (custom.length) sections.push({ group: 'Added on this device', labels: custom });
+
+  let html = sections
+    .map(s => `<optgroup label="${s.group}">${s.labels.map(opt).join('')}</optgroup>`)
+    .join('');
+  if (available.includes(MANUAL_REPAIR_LABEL)) {
+    html += `<optgroup label="Not listed">${opt(MANUAL_REPAIR_LABEL)}</optgroup>`;
+  }
+  return html;
 }
 
-function addQuoteItem() {
-  quoteCount++;
-  const id=quoteCount;
-  const div=document.createElement('div');
-  div.className='quote-item'; div.id='qi-'+id;
-  div.innerHTML=`
+function repairItemRowHTML(id, num) {
+  return `
     <div class="quote-item-header">
-      <span class="quote-item-num">Item ${id}</span>
-      <button class="remove-btn" onclick="removeQI(${id})">✕ Remove</button>
+      <span class="quote-item-num">Item ${num}</span>
+      <button class="remove-btn" onclick="removeQI('${id}')">✕ Remove</button>
     </div>
     <label>Repair item</label>
-    <select id="qi-type-${id}" onchange="checkManual(${id})">
-      ${getQuoteOptions().map(o=>`<option>${o}</option>`).join('')}
+    <input type="text" class="repair-filter" id="qi-filter-${id}" placeholder="🔍 Type to narrow the list…"
+      oninput="filterRepairOptions('${id}', this.value)" autocomplete="off" autocorrect="off" autocapitalize="off"/>
+    <select id="qi-type-${id}" onchange="checkManual('${id}')">
+      ${repairOptionsHTML(null, '')}
     </select>
     <div id="qi-manual-wrap-${id}" class="hidden" style="margin-top:8px;">
       <label>Describe repair</label>
@@ -3469,23 +3529,70 @@ function addQuoteItem() {
       <div><label>Quantity</label><input type="number" id="qi-qty-${id}" value="1" min="1"/></div>
       <div><label>Unit</label><select id="qi-unit-${id}">${getUnitOptions().map(o=>`<option>${o}</option>`).join('')}</select></div>
     </div>`;
-  document.getElementById('quote-items-wrap').appendChild(div);
+}
+
+function appendRepairItemRow(containerId, id, num) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  const div = document.createElement('div');
+  div.className = 'quote-item';
+  div.id = 'qi-' + id;
+  div.innerHTML = repairItemRowHTML(id, num);
+  wrap.appendChild(div);
+}
+
+function collectRepairItemRows(containerId) {
+  const items = [];
+  document.querySelectorAll(`#${containerId} .quote-item`).forEach(el => {
+    const id = el.id.replace('qi-', '');
+    const type = document.getElementById('qi-type-' + id)?.value || '';
+    const manual = document.getElementById('qi-manual-' + id)?.value || '';
+    const qty = parseFloat(document.getElementById('qi-qty-' + id)?.value || '1');
+    const unit = document.getElementById('qi-unit-' + id)?.value || 'Each';
+    const resolvedType = type === MANUAL_REPAIR_LABEL ? manual : type;
+    items.push({ type: resolvedType, rawType: type, qty, unit });
+  });
+  return items;
+}
+
+// Narrows a single row's picker as the roofer types, so a ~50 item list becomes
+// a handful before the native dropdown is even opened.
+function filterRepairOptions(id, query) {
+  const sel = document.getElementById('qi-type-' + id);
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = repairOptionsHTML(current, query);
+  sel.value = current;
+  checkManual(id);
+}
+
+function refreshQuoteOptions() {
+  // Rebuild the pickers in any open rows after the admin list changes,
+  // preserving both the row's selection and whatever it's filtered to.
+  document.querySelectorAll('.quote-item').forEach(el => {
+    const id = el.id.replace('qi-', '');
+    const sel = document.getElementById('qi-type-' + id);
+    if (!sel) return;
+    const currentVal = sel.value;
+    const filter = document.getElementById('qi-filter-' + id)?.value || '';
+    sel.innerHTML = repairOptionsHTML(currentVal, filter);
+    if ([...sel.options].some(o => o.value === currentVal)) sel.value = currentVal;
+  });
+}
+
+function addQuoteItem() {
+  quoteCount++;
+  appendRepairItemRow('quote-items-wrap', String(quoteCount), quoteCount);
 }
 function checkManual(id) {
-  document.getElementById('qi-manual-wrap-'+id).classList.toggle('hidden', document.getElementById('qi-type-'+id).value!=='Other (manual entry)');
+  const manualWrap = document.getElementById('qi-manual-wrap-' + id);
+  const sel = document.getElementById('qi-type-' + id);
+  if (!manualWrap || !sel) return;
+  manualWrap.classList.toggle('hidden', sel.value !== MANUAL_REPAIR_LABEL);
 }
 function removeQI(id) { const el=document.getElementById('qi-'+id); if(el) el.remove(); }
 function collectQuoteItems() {
-  state.quoteItems=[];
-  document.querySelectorAll('#quote-items-wrap .quote-item').forEach(el=>{
-    const id=el.id.replace('qi-','');
-    const type=document.getElementById('qi-type-'+id)?.value||'';
-    const manual=document.getElementById('qi-manual-'+id)?.value||'';
-    const qty=parseFloat(document.getElementById('qi-qty-'+id)?.value||'1');
-    const unit=document.getElementById('qi-unit-'+id)?.value||'Each';
-    const resolvedType = type==='Other (manual entry)' ? manual : type;
-    state.quoteItems.push({type:resolvedType, rawType:type, qty, unit});
-  });
+  state.quoteItems = collectRepairItemRows('quote-items-wrap');
 }
 
 // ==================== LEAK QUOTE URGENCY ====================
@@ -3515,40 +3622,11 @@ function setUnrelatedUrgency(val) {
 
 function addUnrelatedItem() {
   unrelatedQuoteCount++;
-  const id = 'u' + unrelatedQuoteCount;
-  const div = document.createElement('div');
-  div.className = 'quote-item'; div.id = 'qi-' + id;
-  div.innerHTML = `
-    <div class="quote-item-header">
-      <span class="quote-item-num">Item ${unrelatedQuoteCount}</span>
-      <button class="remove-btn" onclick="removeQI('${id}')">✕ Remove</button>
-    </div>
-    <label>Repair item</label>
-    <select id="qi-type-${id}" onchange="checkManual('${id}')">
-      ${getQuoteOptions().map(o=>`<option>${o}</option>`).join('')}
-    </select>
-    <div id="qi-manual-wrap-${id}" class="hidden" style="margin-top:8px;">
-      <label>Describe repair</label>
-      <input type="text" id="qi-manual-${id}" placeholder="e.g. Supply and install stop end to nominated gutter"/>
-    </div>
-    <div class="row2" style="margin-top:10px;">
-      <div><label>Quantity</label><input type="number" id="qi-qty-${id}" value="1" min="1"/></div>
-      <div><label>Unit</label><select id="qi-unit-${id}">${getUnitOptions().map(o=>`<option>${o}</option>`).join('')}</select></div>
-    </div>`;
-  document.getElementById('unrelated-items-wrap').appendChild(div);
+  appendRepairItemRow('unrelated-items-wrap', 'u' + unrelatedQuoteCount, unrelatedQuoteCount);
 }
 
 function collectUnrelatedItems() {
-  state.unrelatedItems = [];
-  document.querySelectorAll('#unrelated-items-wrap .quote-item').forEach(el => {
-    const id = el.id.replace('qi-','');
-    const type = document.getElementById('qi-type-'+id)?.value || '';
-    const manual = document.getElementById('qi-manual-'+id)?.value || '';
-    const qty = parseFloat(document.getElementById('qi-qty-'+id)?.value || '1');
-    const unit = document.getElementById('qi-unit-'+id)?.value || 'Each';
-    const resolvedType = type === 'Other (manual entry)' ? manual : type;
-    state.unrelatedItems.push({ type: resolvedType, rawType: type, qty, unit });
-  });
+  state.unrelatedItems = collectRepairItemRows('unrelated-items-wrap');
   state.unrelatedReason = document.getElementById('unrelated-reason')?.value.trim() || '';
   state.unrelatedTimeframe = document.getElementById('unrelated-timeframe')?.value || '';
 }
@@ -3921,52 +3999,12 @@ window.addEventListener('offline',updateOnlineStatus);
 updateOnlineStatus();
 
 // ==================== GUTTER CLEAN ====================
-const DEFAULT_GC_RATE = 230;
+// The gutter-clean rate lives in RATE_CONFIG with every other rate.
 let gcState = { quoteType: '', screen: 'none', roof: '', access: '', men: '2', hours: '3 hours', menQ2: '2', hoursQ2: '4 hours', notes: '', poorRoof: false, rrRoof: '', rrAccess: '', rrMen: '2', rrHours: '3 hours',
   tileProfile: '', tileProfileOther: '', tilePhoto: null,
   repairsFound: false, repairItems: [], repairsUrgent: false, repairUrgentKeys: [], repairsTimeframe: '', repairsLocation: '', repairsMen: '2', repairsHours: '2 hours',
   makeSafeDone: false, makeSafeNotes: '', makeSafeItems: [], makeSafeMen: '2', makeSafeHours: '2 hours' };
 let gcCurrentSec = 0;
-
-function getGCRate() {
-  const stored = parseFloat(localStorage.getItem('jsj_gc_rate'));
-  if (!isNaN(stored) && stored > 0) return stored;
-  const remote = getRemoteRate('gc_rate');
-  return remote !== null ? remote : DEFAULT_GC_RATE;
-}
-function saveGCRate(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('gc-rate-input'+suffix);
-  const val = parseFloat(input.value);
-  if(!isNaN(val) && val > 0) localStorage.setItem('jsj_gc_rate', val);
-  else if(input.value === '') localStorage.removeItem('jsj_gc_rate');
-  updateGCRatePreview('');
-  updateGCRatePreview('-hub');
-  syncGCRateInputs();
-}
-function updateGCRatePreview(suffix) {
-  suffix = suffix || '';
-  const rate = getGCRate();
-  const el = document.getElementById('gc-rate-preview'+suffix);
-  if(!el) return;
-  el.innerHTML = `<strong>Example:</strong> 2 men × 3 hours × $${rate.toFixed(2)} = <strong>$${(2*3*rate).toFixed(2)} + GST</strong><br><strong>Formula:</strong> men × hours × $${rate.toFixed(2)}`;
-}
-function syncGCRateInputs() {
-  const rate = getGCRate();
-  const main = document.getElementById('gc-rate-input');
-  const hub = document.getElementById('gc-rate-input-hub');
-  if(main) main.value = rate;
-  if(hub) hub.value = rate;
-}
-function initGCAdminRate(suffix) {
-  suffix = suffix || '';
-  const input = document.getElementById('gc-rate-input'+suffix);
-  if(input) {
-    input.placeholder = getRemoteRate('gc_rate') !== null ? getRemoteRate('gc_rate') : DEFAULT_GC_RATE;
-    input.value = getGCRate();
-    updateGCRatePreview(suffix);
-  }
-}
 
 function setGCScreen(val) {
   gcState.screen = val;
@@ -5166,7 +5204,7 @@ function riItemRowHTML(item, scopeId, existingData) {
     <div class="ri-item-label">${item.label}${item.unit ? ` <span class="ri-item-unit">(${item.unit})</span>` : ''}</div>
     <div class="ri-stepper">
       <button type="button" class="ri-stepper-btn" onclick="riAdjustQty('${scopeId}','${item.id}',-1)">−</button>
-      <input type="number" min="0" class="ri-stepper-input" id="ri-qty-${scopeId}-${item.id}" value="${data.qty||0}" onchange="riSetQty('${scopeId}','${item.id}',this.value)"/>
+      <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-qty-${scopeId}-${item.id}" value="${data.qty||0}" onchange="riSetQty('${scopeId}','${item.id}',this.value)"/>
       <button type="button" class="ri-stepper-btn" onclick="riAdjustQty('${scopeId}','${item.id}',1)">+</button>
     </div>
   </div>`;
@@ -5195,7 +5233,7 @@ function riDownpipePromptsHTML(item, scopeId, data) {
     <div class="ri-item-label">Number of downpipes</div>
     <div class="ri-stepper">
       <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipeQty('${scopeId}','${item.id}','numDownpipes',-1)">−</button>
-      <input type="number" min="0" class="ri-stepper-input" id="ri-dp-numDownpipes-${scopeId}-${item.id}" value="${numDownpipes}" onchange="riSetDownpipeField('${scopeId}','${item.id}','numDownpipes',this.value)"/>
+      <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-dp-numDownpipes-${scopeId}-${item.id}" value="${numDownpipes}" onchange="riSetDownpipeField('${scopeId}','${item.id}','numDownpipes',this.value)"/>
       <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipeQty('${scopeId}','${item.id}','numDownpipes',1)">+</button>
     </div>
   </div>`;
@@ -5262,7 +5300,7 @@ function riDownpipeSizeRowHTML(item, scopeId, pipeKey, pipeData, pipeNum) {
       <div class="ri-item-label">L/m ${pipeNum ? '(this downpipe)' : '(per downpipe)'}</div>
       <div class="ri-stepper">
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','lm',-1)">−</button>
-        <input type="number" min="0" class="ri-stepper-input" id="ri-dp-lm-${scopeId}-${item.id}-${pipeKey}" value="${lm}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','lm',this.value)"/>
+        <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-dp-lm-${scopeId}-${item.id}-${pipeKey}" value="${lm}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','lm',this.value)"/>
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','lm',1)">+</button>
       </div>
     </div>
@@ -5275,7 +5313,7 @@ function riDownpipeSizeRowHTML(item, scopeId, pipeKey, pipeData, pipeNum) {
       <div class="ri-item-label">90° bends</div>
       <div class="ri-stepper">
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','bend90',-1)">−</button>
-        <input type="number" min="0" class="ri-stepper-input" id="ri-dp-bend90-${scopeId}-${item.id}-${pipeKey}" value="${bend90}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','bend90',this.value)"/>
+        <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-dp-bend90-${scopeId}-${item.id}-${pipeKey}" value="${bend90}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','bend90',this.value)"/>
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','bend90',1)">+</button>
       </div>
     </div>
@@ -5283,7 +5321,7 @@ function riDownpipeSizeRowHTML(item, scopeId, pipeKey, pipeData, pipeNum) {
       <div class="ri-item-label">45° bends</div>
       <div class="ri-stepper">
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','bend45',-1)">−</button>
-        <input type="number" min="0" class="ri-stepper-input" id="ri-dp-bend45-${scopeId}-${item.id}-${pipeKey}" value="${bend45}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','bend45',this.value)"/>
+        <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-dp-bend45-${scopeId}-${item.id}-${pipeKey}" value="${bend45}" onchange="riSetDownpipePipeField('${scopeId}','${item.id}','${pipeKey}','bend45',this.value)"/>
         <button type="button" class="ri-stepper-btn" onclick="riAdjustDownpipePipeQty('${scopeId}','${item.id}','${pipeKey}','bend45',1)">+</button>
       </div>
     </div>`;
@@ -5437,7 +5475,7 @@ function riCustomItemsHTML(scopeId) {
       <div class="ri-item-label">${ci.label}${ci.unit ? ` <span class="ri-item-unit">(${ci.unit})</span>` : ''}</div>
       <div class="ri-stepper">
         <button type="button" class="ri-stepper-btn" onclick="riAdjustCustomQty('${scopeId}',${idx},-1)">−</button>
-        <input type="number" min="0" class="ri-stepper-input" id="ri-custom-qty-${scopeId}-${idx}" value="${ci.qty}" onchange="riSetCustomQty('${scopeId}',${idx},this.value)"/>
+        <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-custom-qty-${scopeId}-${idx}" value="${ci.qty}" onchange="riSetCustomQty('${scopeId}',${idx},this.value)"/>
         <button type="button" class="ri-stepper-btn" onclick="riAdjustCustomQty('${scopeId}',${idx},1)">+</button>
         <button type="button" class="admin-del-btn" onclick="riRemoveCustomItem('${scopeId}',${idx})">✕</button>
       </div>
@@ -5498,7 +5536,7 @@ function riCustomItemsHTMLInner(scopeId) {
       <div class="ri-item-label">${ci.label}${ci.unit ? ` <span class="ri-item-unit">(${ci.unit})</span>` : ''}</div>
       <div class="ri-stepper">
         <button type="button" class="ri-stepper-btn" onclick="riAdjustCustomQty('${scopeId}',${idx},-1)">−</button>
-        <input type="number" min="0" class="ri-stepper-input" id="ri-custom-qty-${scopeId}-${idx}" value="${ci.qty}" onchange="riSetCustomQty('${scopeId}',${idx},this.value)"/>
+        <input type="number" min="0" class="ri-stepper-input" inputmode="numeric" id="ri-custom-qty-${scopeId}-${idx}" value="${ci.qty}" onchange="riSetCustomQty('${scopeId}',${idx},this.value)"/>
         <button type="button" class="ri-stepper-btn" onclick="riAdjustCustomQty('${scopeId}',${idx},1)">+</button>
         <button type="button" class="admin-del-btn" onclick="riRemoveCustomItem('${scopeId}',${idx})">✕</button>
       </div>
@@ -6070,6 +6108,66 @@ function resetInspectionForm() {
   document.getElementById('mm-areas-stage')?.classList.add('hidden');
 }
 
+// ==================== NUMBER ENTRY ====================
+// Quantity entry was the single slowest interaction in the app: the +/- steppers
+// move one at a time, so "12 broken tiles" was twelve taps, and tapping the
+// number box put the caret *after* the existing 0 — so you got "012" unless you
+// cleared it first, which is why nobody used it.
+//
+// Both fixes are delegated off document rather than written into the ~7 places
+// that render a stepper, so any stepper added later gets them for free.
+
+// Tapping any number field selects its contents, so typing replaces rather than
+// appends. These are all short numeric fields (quantities, rates, prices) where
+// "type the new value" is what you always want.
+document.addEventListener('focusin', (e) => {
+  const el = e.target;
+  if (el && el.tagName === 'INPUT' && el.type === 'number') {
+    // Deferred: iOS Safari places the caret after focus, undoing an inline select().
+    setTimeout(() => { try { el.select(); } catch (err) {} }, 0);
+  }
+});
+
+// Press and hold a +/- button to repeat, accelerating the longer it's held.
+// Implemented by re-firing the button's own click, so it works for every
+// stepper (items, custom items, downpipe counts, downpipe lengths, bends)
+// without knowing which handler each one is wired to.
+let stepperHoldTimer = null;
+let stepperHoldInterval = null;
+
+function stopStepperHold() {
+  clearTimeout(stepperHoldTimer);
+  clearInterval(stepperHoldInterval);
+  stepperHoldTimer = null;
+  stepperHoldInterval = null;
+}
+
+document.addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest?.('.ri-stepper-btn');
+  if (!btn) return;
+  stopStepperHold();
+  // Hold past 400ms to start repeating; speed up once it's clearly deliberate.
+  stepperHoldTimer = setTimeout(() => {
+    let ticks = 0;
+    stepperHoldInterval = setInterval(() => {
+      if (!btn.isConnected) { stopStepperHold(); return; }
+      btn.click();
+      // After ~1s of repeating, switch to a faster cadence for big numbers.
+      if (++ticks === 8) {
+        clearInterval(stepperHoldInterval);
+        stepperHoldInterval = setInterval(() => {
+          if (!btn.isConnected) { stopStepperHold(); return; }
+          btn.click();
+        }, 45);
+      }
+    }, 110);
+  }, 400);
+});
+
+['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(evt =>
+  document.addEventListener(evt, stopStepperHold, true)
+);
+
 // ==================== INIT ====================
 // ==================== VOICE DICTATION ====================
 const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -6288,40 +6386,11 @@ function setGRUrgency(val) {
 
 function addGRRepairItem() {
   grRepairItemCount++;
-  const id = 'gr' + grRepairItemCount;
-  const div = document.createElement('div');
-  div.className = 'quote-item'; div.id = 'qi-' + id;
-  div.innerHTML = `
-    <div class="quote-item-header">
-      <span class="quote-item-num">Item ${grRepairItemCount}</span>
-      <button class="remove-btn" onclick="removeQI('${id}')">✕ Remove</button>
-    </div>
-    <label>Repair item</label>
-    <select id="qi-type-${id}" onchange="checkManual('${id}')">
-      ${getQuoteOptions().map(o=>`<option>${o}</option>`).join('')}
-    </select>
-    <div id="qi-manual-wrap-${id}" class="hidden" style="margin-top:8px;">
-      <label>Describe repair</label>
-      <input type="text" id="qi-manual-${id}" placeholder="e.g. Supply and install stop end to nominated gutter"/>
-    </div>
-    <div class="row2" style="margin-top:10px;">
-      <div><label>Quantity</label><input type="number" id="qi-qty-${id}" value="1" min="1"/></div>
-      <div><label>Unit</label><select id="qi-unit-${id}">${getUnitOptions().map(o=>`<option>${o}</option>`).join('')}</select></div>
-    </div>`;
-  document.getElementById('gr-repairs-items-wrap').appendChild(div);
+  appendRepairItemRow('gr-repairs-items-wrap', 'gr' + grRepairItemCount, grRepairItemCount);
 }
 
 function collectGRRepairItems() {
-  grState.repairItems = [];
-  document.querySelectorAll('#gr-repairs-items-wrap .quote-item').forEach(el => {
-    const id = el.id.replace('qi-','');
-    const type = document.getElementById('qi-type-'+id)?.value || '';
-    const manual = document.getElementById('qi-manual-'+id)?.value || '';
-    const qty = parseFloat(document.getElementById('qi-qty-'+id)?.value || '1');
-    const unit = document.getElementById('qi-unit-'+id)?.value || 'Each';
-    const resolvedType = type === 'Other (manual entry)' ? manual : type;
-    grState.repairItems.push({ type: resolvedType, rawType: type, qty, unit });
-  });
+  grState.repairItems = collectRepairItemRows('gr-repairs-items-wrap');
 }
 
 function grGoSec(n) {
