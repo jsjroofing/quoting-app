@@ -532,6 +532,9 @@ select option{background:#fff;color:var(--color-text-primary);}
     </div>
   </div>
 
+  <!-- Populated by renderResumeCard() when an unfinished form is saved. -->
+  <div id="resume-draft-card" class="hidden"></div>
+
   <div class="home-tiles">
 
     <div class="home-tile" onclick="openSection('leak')">
@@ -2948,6 +2951,7 @@ function showPage(p) {
   };
   const tabEl = document.getElementById(tabMap[p]||'tab-home');
   if(tabEl) tabEl.classList.add('active');
+  if(p==='home') renderResumeCard();
   if(p==='saved') renderSaved();
   if(p==='admin') { initLabourRateAdmin('-hub'); initGCAdminRate('-hub'); initAdminCostRateAdmin('-hub'); initHarnessCostRateAdmin('-hub'); initAiPolishProxyAdmin(); }
   if(p==='admin-leak') renderAdminPage();
@@ -2956,7 +2960,22 @@ function showPage(p) {
   window.scrollTo(0,0);
 }
 
+// Which draft flow each home tile starts. Several tiles feed the same form.
+const SECTION_DRAFT_FLOW = {
+  'leak': 'leak',
+  'inspection': 'ri',
+  'gutter': 'gc', 'gutter-gc': 'gc', 'gutter-both': 'gc', 'gutter-rr': 'gc',
+  'gutterreport': 'gr', 'gutterreport-gc': 'gr', 'gutterreport-both': 'gr'
+};
+
 function openSection(section) {
+  // Starting a new form throws away an unfinished one, so say so first rather
+  // than discarding work silently. Only asked when a draft actually exists.
+  const existing = loadDraft();
+  if (existing && !confirm(`You have an unfinished ${existing.label.toLowerCase()}. Starting a new form will discard it.\n\nStart a new one anyway?`)) return;
+  clearDraft();
+  activeDraftFlow = SECTION_DRAFT_FLOW[section] || null;
+
   if(section==='leak') { showPage('form'); resetForm(); }
   else if(section==='inspection') { resetInspectionForm(); showPage('inspection'); }
   else if(section==='gutterreport') { resetGutterReportForm(); showPage('gutterreport'); }
@@ -3154,6 +3173,7 @@ function goSec(n) {
   // Show multi-leak banner once they pass step 0 in multiple mode
   if(n >= 1 && (leakMode === 'multiple' || leakMode === 'multiple-units')) updateMultiLeakBanner();
   window.scrollTo(0,0);
+  saveDraft();
 }
 
 // ==================== PASSCODE ====================
@@ -3509,21 +3529,32 @@ function repairOptionsHTML(selected, filter) {
   return html;
 }
 
-function repairItemRowHTML(id, num) {
+// The make-safe rows in the gutter-clean quote are the same control, worded for
+// materials used rather than repairs quoted — so the labels are the only thing
+// that varies between callers.
+const REPAIR_ROW_LABELS = {
+  repair: { pick: 'Repair item', describe: 'Describe repair',
+            placeholder: 'e.g. Supply and install stop end to nominated gutter' },
+  material: { pick: 'Item / material used', describe: 'Describe item',
+              placeholder: 'e.g. Roofing silicone to flash cracked tiles' }
+};
+
+function repairItemRowHTML(id, num, variant) {
+  const t = REPAIR_ROW_LABELS[variant] || REPAIR_ROW_LABELS.repair;
   return `
     <div class="quote-item-header">
       <span class="quote-item-num">Item ${num}</span>
       <button class="remove-btn" onclick="removeQI('${id}')">✕ Remove</button>
     </div>
-    <label>Repair item</label>
+    <label>${t.pick}</label>
     <input type="text" class="repair-filter" id="qi-filter-${id}" placeholder="🔍 Type to narrow the list…"
       oninput="filterRepairOptions('${id}', this.value)" autocomplete="off" autocorrect="off" autocapitalize="off"/>
     <select id="qi-type-${id}" onchange="checkManual('${id}')">
       ${repairOptionsHTML(null, '')}
     </select>
     <div id="qi-manual-wrap-${id}" class="hidden" style="margin-top:8px;">
-      <label>Describe repair</label>
-      <input type="text" id="qi-manual-${id}" placeholder="e.g. Supply and install stop end to nominated gutter"/>
+      <label>${t.describe}</label>
+      <input type="text" id="qi-manual-${id}" placeholder="${t.placeholder}"/>
     </div>
     <div class="row2" style="margin-top:10px;">
       <div><label>Quantity</label><input type="number" id="qi-qty-${id}" value="1" min="1"/></div>
@@ -3531,13 +3562,13 @@ function repairItemRowHTML(id, num) {
     </div>`;
 }
 
-function appendRepairItemRow(containerId, id, num) {
+function appendRepairItemRow(containerId, id, num, variant) {
   const wrap = document.getElementById(containerId);
   if (!wrap) return;
   const div = document.createElement('div');
   div.className = 'quote-item';
   div.id = 'qi-' + id;
-  div.innerHTML = repairItemRowHTML(id, num);
+  div.innerHTML = repairItemRowHTML(id, num, variant);
   wrap.appendChild(div);
 }
 
@@ -3796,6 +3827,7 @@ function generateReport() {
   savedReports.unshift(draft);
   if(savedReports.length>50) savedReports=savedReports.slice(0,50);
   localStorage.setItem('jsj_reports',JSON.stringify(savedReports));
+  finishDraft();
   showPage('output');
   toast('Report generated!');
 }
@@ -4287,40 +4319,11 @@ function setGCMakeSafeYN(val) {
 
 function addGCMakeSafeItem() {
   gcMakeSafeItemCount++;
-  const id = 'gcms' + gcMakeSafeItemCount;
-  const div = document.createElement('div');
-  div.className = 'quote-item'; div.id = 'qi-' + id;
-  div.innerHTML = `
-    <div class="quote-item-header">
-      <span class="quote-item-num">Item ${gcMakeSafeItemCount}</span>
-      <button class="remove-btn" onclick="removeQI('${id}')">✕ Remove</button>
-    </div>
-    <label>Item / material used</label>
-    <select id="qi-type-${id}" onchange="checkManual('${id}')">
-      ${getQuoteOptions().map(o=>`<option>${o}</option>`).join('')}
-    </select>
-    <div id="qi-manual-wrap-${id}" class="hidden" style="margin-top:8px;">
-      <label>Describe item</label>
-      <input type="text" id="qi-manual-${id}" placeholder="e.g. Roofing silicone to flash cracked tiles"/>
-    </div>
-    <div class="row2" style="margin-top:10px;">
-      <div><label>Quantity</label><input type="number" id="qi-qty-${id}" value="1" min="1"/></div>
-      <div><label>Unit</label><select id="qi-unit-${id}">${getUnitOptions().map(o=>`<option>${o}</option>`).join('')}</select></div>
-    </div>`;
-  document.getElementById('gc-makesafe-items-wrap').appendChild(div);
+  appendRepairItemRow('gc-makesafe-items-wrap', 'gcms' + gcMakeSafeItemCount, gcMakeSafeItemCount, 'material');
 }
 
 function collectGCMakeSafeItems() {
-  gcState.makeSafeItems = [];
-  document.querySelectorAll('#gc-makesafe-items-wrap .quote-item').forEach(el => {
-    const id = el.id.replace('qi-','');
-    const type = document.getElementById('qi-type-'+id)?.value || '';
-    const manual = document.getElementById('qi-manual-'+id)?.value || '';
-    const qty = parseFloat(document.getElementById('qi-qty-'+id)?.value || '1');
-    const unit = document.getElementById('qi-unit-'+id)?.value || 'Each';
-    const resolvedType = type === 'Other (manual entry)' ? manual : type;
-    gcState.makeSafeItems.push({ type: resolvedType, rawType: type, qty, unit });
-  });
+  gcState.makeSafeItems = collectRepairItemRows('gc-makesafe-items-wrap');
   gcState.makeSafeNotes = document.getElementById('gc-makesafe-notes')?.value.trim() || '';
   gcState.makeSafeMen = document.getElementById('gc-makesafe-men')?.value || '2';
   gcState.makeSafeHours = document.getElementById('gc-makesafe-hours')?.value || '2 hours';
@@ -4430,6 +4433,7 @@ function gcGoSec(n) {
 
   gcCurrentSec = n;
   window.scrollTo(0,0);
+  saveDraft();
 }
 
 function buildGutterScope(screen, notes, railing) {
@@ -4508,6 +4512,7 @@ function generateRoofReportQuote() {
     adminPanel.classList.add('hidden');
   }
 
+  finishDraft();
   showPage('gutter-output');
   toast('Quote generated!');
 }
@@ -4744,6 +4749,7 @@ function generateGutterQuote() {
   }
 
   gcRenderQuotePhotos('gc');
+  finishDraft();
   showPage('gutter-output');
   toast('Quote generated!');
 }
@@ -5169,6 +5175,7 @@ function riGoSec(n) {
   }
   riCurrentSec = n;
   window.scrollTo(0,0);
+  saveDraft();
 }
 
 function setRIMode(val) {
@@ -6025,6 +6032,7 @@ function generateInspectionReport() {
 
   document.getElementById('inspection-output').value = report.trim();
   renderPhotoStrip('inspection-photos', riState.tilePhoto ? [{ title: 'Tile profile photo', photos: [riState.tilePhoto] }] : []);
+  finishDraft();
   showPage('inspection-output');
   toast('Report generated!');
 }
@@ -6106,6 +6114,416 @@ function resetInspectionForm() {
   document.getElementById('ri-sec-3-tile')?.classList.remove('hidden');
   document.getElementById('mm-draw-stage')?.classList.remove('hidden');
   document.getElementById('mm-areas-stage')?.classList.add('hidden');
+}
+
+// ==================== DRAFTS (autosave & resume) ====================
+/**
+ * Nothing used to be written to storage until Generate was tapped, so a phone
+ * call, a locked screen, or iOS evicting the PWA lost the entire form. That
+ * isn't just the cost of filling it in once — it's the reason a report ends up
+ * written in the truck afterwards from memory, which is exactly what the app
+ * exists to prevent.
+ *
+ * Every step change now snapshots the flow being filled, and the home screen
+ * offers to pick it back up.
+ *
+ * Photos are deliberately excluded, for the same reason saved reports exclude
+ * them: base64 images would exhaust the localStorage quota long before anything
+ * else does. The resume card says how many were dropped rather than letting a
+ * roofer discover it silently.
+ */
+const DRAFT_KEY = 'jsj_draft';
+
+// Which flow is currently being filled — set by openSection() / resumeDraft().
+let activeDraftFlow = null;
+// Suppresses autosave while a restore is mid-flight, so the partially-applied
+// DOM can't overwrite the draft we're reading from.
+let restoringDraft = false;
+
+// Inverse of getChecked() — ticks exactly the labels given, unticks the rest.
+function setChecked(gridId, labels) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  const want = new Set(labels || []);
+  grid.querySelectorAll('.check-item').forEach(el => {
+    const label = el.querySelector('.check-label')?.textContent.trim();
+    el.classList.toggle('checked', want.has(label));
+  });
+}
+
+// Rebuilds a set of repair rows from collected item data. Returns the count so
+// callers can restore their row counter.
+function restoreRepairItemRows(containerId, items, idPrefix, variant) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return 0;
+  wrap.innerHTML = '';
+  (items || []).forEach((item, i) => {
+    const num = i + 1;
+    const id = idPrefix + num;
+    appendRepairItemRow(containerId, id, num, variant);
+    const sel = document.getElementById('qi-type-' + id);
+    if (sel && item.rawType) {
+      // The label may have been deleted from the admin list since the draft was
+      // saved. Keep it selectable rather than silently snapping the row to a
+      // different repair.
+      if (![...sel.options].some(o => o.value === item.rawType)) {
+        sel.insertAdjacentHTML('afterbegin', `<option>${item.rawType}</option>`);
+      }
+      sel.value = item.rawType;
+      checkManual(id);
+    }
+    if (item.rawType === MANUAL_REPAIR_LABEL) {
+      const manual = document.getElementById('qi-manual-' + id);
+      if (manual) manual.value = item.type || '';
+    }
+    const qty = document.getElementById('qi-qty-' + id);
+    if (qty) qty.value = item.qty ?? 1;
+    const unit = document.getElementById('qi-unit-' + id);
+    if (unit) unit.value = item.unit || 'Each';
+  });
+  return (items || []).length;
+}
+
+function setValue(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.value = val ?? '';
+}
+
+// Strips base64 photos out of an access-requirements snapshot.
+function accessReqForDraft(prefix) {
+  const d = getAccessReqData(prefix);
+  return { reqs: [...d.reqs], ewpLocation: d.ewpLocation, ewpPhotos: [] };
+}
+function restoreAccessReq(prefix, saved, containerId) {
+  accessReqStore[prefix] = {
+    reqs: saved?.reqs ? [...saved.reqs] : [],
+    ewpLocation: saved?.ewpLocation || '',
+    ewpPhotos: []
+  };
+  if (containerId && document.getElementById(containerId)) renderAccessReqCard(containerId, prefix);
+}
+
+/**
+ * One entry per form flow:
+ *   label   — what the resume card calls it
+ *   sync    — pull the on-screen step into state before snapshotting
+ *   photos  — how many photos this draft is dropping
+ *   capture — the serialisable snapshot
+ *   restore — put it back on screen, then return the step to navigate to
+ */
+const DRAFT_FLOWS = {
+  leak: {
+    label: 'Leak report',
+    page: 'form',
+    sync: () => { collectSec(currentSec); collectUnrelatedItems(); },
+    photos: () => internalPhotos.length + (leakTilePhoto ? 1 : 0) +
+                  (accessReqStore['leak']?.ewpPhotos.length || 0),
+    capture: () => ({
+      sec: currentSec,
+      state, leakMode, leakEntries, currentLeakNum,
+      inspectionReason,
+      reasonOther: document.getElementById('reason-other-input')?.value || '',
+      leakRoofType, leakTileProfile,
+      tileProfileOther: document.getElementById('leak-tile-profile-other')?.value || '',
+      accessReq: accessReqForDraft('leak'),
+      unrelatedLabour: {
+        men: document.getElementById('unrelated-labour-tradesmen')?.value || '2',
+        time: document.getElementById('unrelated-labour-time')?.value || '2 hours'
+      }
+    }),
+    restore: (d) => {
+      resetForm();
+      state = d.state;
+      leakEntries = d.leakEntries || [];
+      currentLeakNum = d.currentLeakNum || 1;
+
+      setInspectionReason(d.inspectionReason || 'leak');
+      setValue('reason-other-input', d.reasonOther);
+      setLeakMode(d.leakMode || 'single');
+      setYN(state.liaised || 'yes');
+
+      setValue('access-type', state.accessType);
+      const diff = document.getElementById('difficult-access');
+      if (diff) diff.checked = !!state.difficultAccess;
+      toggleDifficult();
+      setValue('difficult-reason', state.difficultReason);
+
+      setLeakRoofType(d.leakRoofType || '');
+      setLeakTileProfile(d.leakTileProfile || '');
+      setValue('leak-tile-profile-other', d.tileProfileOther);
+      restoreAccessReq('leak', d.accessReq, 'leak-accessreq-container');
+
+      setValue('leak-unit-number', state.unitNumber);
+      setChecked('location-checks', state.locations);
+      setValue('location-other', state.locationOther);
+      setChecked('obs-checks', state.observations);
+      setValue('obs-other', state.obsOther);
+      setChecked('works-checks', state.works);
+      setValue('works-other', state.worksOther);
+
+      setQuoteYN(state.quoteRequired || 'yes');
+      setLeakUrgency(!!state.leakUrgent);
+      quoteCount = restoreRepairItemRows('quote-items-wrap', state.quoteItems, '');
+      setValue('labour-tradesmen', state.labourTradesmen || '2');
+      setValue('labour-time', state.labourTime || '2 hours');
+
+      // Rows first, so setUnrelatedYN doesn't add a spurious blank one.
+      unrelatedQuoteCount = restoreRepairItemRows('unrelated-items-wrap', state.unrelatedItems, 'u');
+      setUnrelatedYN(!!state.unrelatedNoticed);
+      setUnrelatedUrgency(!!state.unrelatedUrgent);
+      setValue('unrelated-reason', state.unrelatedReason);
+      setValue('unrelated-timeframe', state.unrelatedTimeframe);
+      setValue('unrelated-labour-tradesmen', d.unrelatedLabour?.men || '2');
+      setValue('unrelated-labour-time', d.unrelatedLabour?.time || '2 hours');
+
+      updateMultiLeakBanner();
+      return () => goSec(d.sec || 0);
+    }
+  },
+
+  gc: {
+    label: 'Gutter clean / roof report quote',
+    page: 'gutter',
+    sync: () => { collectGCRepairItems(); collectGCMakeSafeItems(); },
+    photos: () => (gcState.tilePhoto ? 1 : 0) +
+                  (accessReqStore['gc']?.ewpPhotos.length || 0) +
+                  (accessReqStore['gc-rr']?.ewpPhotos.length || 0),
+    capture: () => ({
+      sec: gcCurrentSec,
+      gcState: { ...gcState, tilePhoto: null },
+      repairsScope: gcRepairsScope,
+      accessReq: accessReqForDraft('gc'),
+      accessReqRR: accessReqForDraft('gc-rr')
+    }),
+    restore: (d) => {
+      resetGutterForm();
+      gcState = d.gcState;
+      gcRepairsScope = d.repairsScope || { items: {}, customItems: [] };
+
+      setGCQuoteType(gcState.quoteType || '');
+      setGCScreen(gcState.screen || 'none');
+      setGCRoof(gcState.roof || '');
+      setGCAccess(gcState.access || '');
+      setGCRRRoof(gcState.rrRoof || '');
+      setGCRRAccess(gcState.rrAccess || '');
+      gcSetTileProfile(gcState.tileProfile || '');
+      setValue('gc-tile-profile-other', gcState.tileProfileOther);
+      restoreAccessReq('gc', d.accessReq, 'gc-accessreq-container');
+      restoreAccessReq('gc-rr', d.accessReqRR, 'gc-rr-accessreq-container');
+
+      setValue('gc-men', gcState.men); setValue('gc-hours', gcState.hours);
+      setValue('gc-men-q2', gcState.menQ2); setValue('gc-hours-q2', gcState.hoursQ2);
+      setValue('gc-rr-men', gcState.rrMen); setValue('gc-rr-hours', gcState.rrHours);
+      setValue('gc-notes', gcState.notes);
+
+      setGCPoorRoof(!!gcState.poorRoof);
+      setGCRepairsYN(!!gcState.repairsFound);
+      if (gcState.repairsFound) gcRenderRepairsItemList();
+      setValue('gc-repairs-location', gcState.repairsLocation);
+      setValue('gc-repairs-men', gcState.repairsMen);
+      setValue('gc-repairs-hours', gcState.repairsHours);
+      setValue('gc-repairs-timeframe', gcState.repairsTimeframe);
+      setGCRepairsUrgency(!!gcState.repairsUrgent);
+
+      gcMakeSafeItemCount = restoreRepairItemRows(
+        'gc-makesafe-items-wrap', gcState.makeSafeItems, 'gcms', 'material');
+      setGCMakeSafeYN(!!gcState.makeSafeDone);
+      setValue('gc-makesafe-notes', gcState.makeSafeNotes);
+      setValue('gc-makesafe-men', gcState.makeSafeMen);
+      setValue('gc-makesafe-hours', gcState.makeSafeHours);
+
+      return () => gcGoSec(d.sec || 0);
+    }
+  },
+
+  ri: {
+    label: 'Roof inspection report',
+    page: 'inspection',
+    sync: () => { riState.notes = document.getElementById('ri-notes')?.value || riState.notes; },
+    photos: () => (riState.tilePhoto ? 1 : 0) + mmAreas.filter(a => a.photo).length,
+    capture: () => ({
+      sec: riCurrentSec,
+      riState: { ...riState, tilePhoto: null },
+      riBlockCounter,
+      mud: {
+        outline: mmOutlinePoints,
+        areas: mmAreas.map(a => ({ ...a, photo: null })),
+        areaCounter: mmAreaCounter,
+        nextAreaNumber: mmNextAreaNumber,
+        stage: mmStage
+      }
+    }),
+    restore: (d) => {
+      resetInspectionForm();
+      riState = d.riState;
+      riBlockCounter = d.riBlockCounter || 0;
+
+      setRIRoofType(riState.roofType || '');
+      riSetTileProfile(riState.tileProfile || '');
+      setValue('ri-tile-profile-other', riState.tileProfileOther);
+      if (riState.roofCondition) setRICondition('roof', riState.roofCondition);
+      if (riState.gutterCondition) setRICondition('gutter', riState.gutterCondition);
+      if (riState.mode) setRIMode(riState.mode);
+      // setRIMode only renders when the list is empty, which it isn't after a
+      // restore — so draw the entered quantities back explicitly.
+      if (riState.mode === 'continuous') riRenderContinuous();
+      else if (riState.mode === 'blocks') riRenderBlocks();
+      setValue('ri-notes', riState.notes);
+
+      // Mud map: outline and pins are plain coordinates, so they come back —
+      // only the per-area photos are dropped.
+      mmOutlinePoints = d.mud?.outline || [];
+      mmAreas = d.mud?.areas || [];
+      mmAreaCounter = d.mud?.areaCounter || 0;
+      mmNextAreaNumber = d.mud?.nextAreaNumber || 1;
+      mmStage = d.mud?.stage || 'draw';
+
+      setRIUrgency(!!riState.urgent);
+      return () => riGoSec(d.sec || 1);
+    }
+  },
+
+  gr: {
+    label: 'Gutter clean work order',
+    page: 'gutterreport',
+    sync: () => {
+      collectGRRepairItems();
+      grState.repairsNotes = document.getElementById('gr-repairs-notes')?.value || grState.repairsNotes;
+      grState.men = document.getElementById('gr-men')?.value || grState.men;
+      grState.hours = document.getElementById('gr-hours')?.value || grState.hours;
+      grState.makeSafeNotes = document.getElementById('gr-makesafe-notes')?.value.trim() || grState.makeSafeNotes;
+    },
+    photos: () => 0,
+    // The "not urgent within…" timeframe is read straight off the DOM when the
+    // report is generated rather than kept on grState, so it's captured here.
+    capture: () => ({
+      sec: grCurrentSec, grState,
+      timeframe: document.getElementById('gr-timeframe')?.value || ''
+    }),
+    restore: (d) => {
+      resetGutterReportForm();
+      grState = d.grState;
+
+      setGRType(grState.type || '');
+      setGRAccess(grState.access || '');
+      if (grState.roofCondition) setGRCondition('roof', grState.roofCondition);
+      if (grState.gutterCondition) setGRCondition('gutter', grState.gutterCondition);
+      setGRRepairsNeeded(!!grState.repairsNeeded);
+      setGRMakeSafe(!!grState.makeSafe);
+      setValue('gr-makesafe-notes', grState.makeSafeNotes);
+      setValue('gr-repairs-notes', grState.repairsNotes);
+      grRepairItemCount = restoreRepairItemRows('gr-repairs-items-wrap', grState.repairItems, 'gr');
+      setGRUrgency(!!grState.urgent);
+      setValue('gr-timeframe', d.timeframe);
+      setValue('gr-men', grState.men);
+      setValue('gr-hours', grState.hours);
+
+      return () => grGoSec(d.sec || 0);
+    }
+  }
+};
+
+function saveDraft() {
+  if (restoringDraft || !activeDraftFlow) return;
+  const flow = DRAFT_FLOWS[activeDraftFlow];
+  if (!flow) return;
+  try {
+    flow.sync();
+    const payload = {
+      flow: activeDraftFlow,
+      label: flow.label,
+      savedAt: Date.now(),
+      photosDropped: flow.photos(),
+      data: flow.capture()
+    };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+  } catch (e) {
+    // A full quota shouldn't take the form down — the roofer keeps working,
+    // they just don't get a resume point.
+    console.warn('Could not save draft:', e);
+  }
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    return (d && DRAFT_FLOWS[d.flow]) ? d : null;
+  } catch (e) { return null; }
+}
+
+function clearDraft() {
+  localStorage.removeItem(DRAFT_KEY);
+  renderResumeCard();
+}
+
+function resumeDraft() {
+  const draft = loadDraft();
+  if (!draft) { renderResumeCard(); return; }
+  const flow = DRAFT_FLOWS[draft.flow];
+  restoringDraft = true;
+  let navigate;
+  try {
+    navigate = flow.restore(draft.data);
+  } catch (e) {
+    console.warn('Could not restore draft:', e);
+    restoringDraft = false;
+    toast('That draft could not be reopened');
+    clearDraft();
+    return;
+  }
+  activeDraftFlow = draft.flow;
+  showPage(flow.page);
+  restoringDraft = false;
+  // Navigating after the flag clears means the landed-on step is saved afresh.
+  if (navigate) navigate();
+  if (draft.photosDropped > 0) {
+    toast(`Resumed — ${draft.photosDropped} photo${draft.photosDropped > 1 ? 's' : ''} need retaking`);
+  } else {
+    toast('Resumed where you left off');
+  }
+}
+
+function discardDraft() {
+  if (!confirm('Discard the unfinished report? This cannot be undone.')) return;
+  clearDraft();
+  toast('Draft discarded');
+}
+
+function renderResumeCard() {
+  const card = document.getElementById('resume-draft-card');
+  if (!card) return;
+  const draft = loadDraft();
+  if (!draft) { card.classList.add('hidden'); card.innerHTML = ''; return; }
+
+  const when = new Date(draft.savedAt);
+  const today = new Date().toDateString() === when.toDateString();
+  const stamp = today
+    ? when.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })
+    : when.toLocaleDateString('en-AU');
+  const photoNote = draft.photosDropped > 0
+    ? `<div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px;">${draft.photosDropped} photo${draft.photosDropped > 1 ? 's' : ''} will need retaking — photos aren't kept in a draft.</div>`
+    : '';
+
+  card.classList.remove('hidden');
+  card.innerHTML = `
+    <div class="card" style="border-left:4px solid var(--color-green);margin-bottom:12px;">
+      <div class="card-title" style="margin-top:0;"><span>↩️</span> Unfinished ${draft.label.toLowerCase()}</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.5;">Last saved ${today ? 'at' : 'on'} ${stamp}. Pick up where you left off.</div>
+      ${photoNote}
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="resumeDraft()">↩️ Resume</button>
+        <button class="btn btn-secondary" onclick="discardDraft()">Discard</button>
+      </div>
+    </div>`;
+}
+
+// A draft is only worth keeping until the report it belongs to is generated.
+// Every generator ends by writing a saved report, so that's the point to clear.
+function finishDraft() {
+  activeDraftFlow = null;
+  clearDraft();
 }
 
 // ==================== NUMBER ENTRY ====================
@@ -6418,6 +6836,7 @@ function grGoSec(n) {
   }
   grCurrentSec = n;
   window.scrollTo(0,0);
+  saveDraft();
 }
 
 /**
@@ -6531,6 +6950,7 @@ function generateGutterReportOnly() {
     adminPanel.classList.add('hidden');
   }
 
+  finishDraft();
   showPage('gutterreport-output');
   toast('Report generated!');
 }
@@ -6572,7 +6992,11 @@ function handOffToRoofInspection() {
   setRICondition('roof', grState.roofCondition);
   setRICondition('gutter', grState.gutterCondition);
 
+  // The job continues as a roof inspection, so that's what a draft should now
+  // capture — otherwise the handed-off work wouldn't be covered by autosave.
+  activeDraftFlow = 'ri';
   showPage('inspection');
+  saveDraft();
 }
 
 function resetGutterReportForm() {
@@ -7074,6 +7498,12 @@ function appInit() {
   showPage('home');
   scanAndEnableDictation(document);
   startDictationObserver();
+
+  // Step changes are the main autosave point, but a form can sit open on one
+  // step for a long time. iOS can evict a backgrounded PWA without firing
+  // anything further, so snapshot on the way out too.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
+  window.addEventListener('pagehide', saveDraft);
 }
 
 if(document.readyState === 'loading') {
